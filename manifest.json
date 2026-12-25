@@ -1,0 +1,16 @@
+{
+  "name": "Trampo Já",
+  "short_name": "Trampo Já",
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#0B4DA2",
+  "background_color": "#0B4DA2",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

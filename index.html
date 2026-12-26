@@ -53,6 +53,16 @@ nav.baixo button.ativo{color:var(--azul)}nav.baixo b{font-size:20px;line-height:
 .identidade{text-align:center;padding:8px 0 4px}
 .conferir-rosto{display:flex;gap:10px;align-items:flex-start;background:#fff8db;border:2px solid #f2d24b;border-radius:12px;padding:14px;margin:12px 0;font-weight:700;line-height:1.4}
 .conferir-rosto input{width:26px;height:26px;flex:0 0 auto;margin-top:2px}
+.faq details{border:1.5px solid var(--borda);border-radius:12px;margin:8px 0;background:#f7faff;overflow:hidden}
+.faq summary{cursor:pointer;font-weight:800;font-size:16px;line-height:1.35;padding:15px 14px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"＋";float:right;color:var(--azul2);font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"－"}
+.faq details p{margin:0;padding:0 14px 15px;line-height:1.5}
+.faq h3{margin-top:18px}
+.notas{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
+.notas button{font-size:24px;padding:14px 0;background:#e8eef6;color:var(--azul);border:2px solid transparent}
+.notas button.sel{background:var(--amarelo);border-color:var(--azul);color:#3a2f00}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}
 @media(max-width:430px){.grande{grid-template-columns:1fr}}
 </style>
@@ -74,6 +84,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}
       <button onclick="abrirCadastro('anunciante')">🏢 Sou o contratante<br><small>quero contratar</small></button>
     </div>
     <div class="linha"><button class="cinza" onclick="abrirLogin()">Já tenho conta — Entrar</button></div>
+    <div class="linha"><button class="amarelo" onclick="abrirFeedback()">💬 Dê seu feedback — sem cadastro</button></div>
+    <div class="linha"><button onclick="abrirDuvidas()">❓ Dúvidas — respostas rápidas</button></div>
   </div>
   <div class="card"><h2>💼 Vagas abertas</h2><div id="vagas-publicas"><p class="muted">Carregando vagas…</p></div></div>
   <div class="card"><h3>Como funciona</h3>
@@ -82,6 +94,41 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}
     3️⃣ No dia: o trabalhador mostra o QR de entrada e o de saída; a empresa escaneia e confirma na hora.<br>
     4️⃣ Terminou? A diária integral cai no Pix do trabalhador, sem desconto.</p>
     <p class="muted pequeno">Suporte: seutrampojaoficial@gmail.com</p>
+  </div>
+  <div class="card faq" id="duvidas"><div id="duvidas-publicas"></div></div>
+  <div class="card" id="feedback">
+    <h2>💬 Dê seu feedback</h2>
+    <p class="muted">Estamos começando e sua opinião vale muito. <b>Não precisa de cadastro.</b> Leva menos de 1 minuto.</p>
+    <div id="feedback-form">
+      <label>Quem é você?</label>
+      <select id="fb-tipo">
+        <option value="empresa">🏢 Empresa / contratante</option>
+        <option value="trabalhador">🙋 Trabalhador / prestador</option>
+        <option value="so-olhando" selected>👀 Só estou olhando</option>
+      </select>
+      <label>Que nota você dá para o Trampo Já?</label>
+      <div class="notas" id="fb-notas">
+        <button type="button" onclick="selecionarNotaFeedback(1,this)">1⭐</button>
+        <button type="button" onclick="selecionarNotaFeedback(2,this)">2⭐</button>
+        <button type="button" onclick="selecionarNotaFeedback(3,this)">3⭐</button>
+        <button type="button" onclick="selecionarNotaFeedback(4,this)">4⭐</button>
+        <button type="button" onclick="selecionarNotaFeedback(5,this)">5⭐</button>
+      </div>
+      <label>O que você achou?</label>
+      <textarea id="fb-achou" placeholder="Ex.: achei fácil de entender, usaria para contratar garçom..."></textarea>
+      <label>O que faltou ou atrapalhou?</label>
+      <textarea id="fb-faltou" placeholder="Ex.: faltou vaga na minha cidade, não entendi o pagamento..."></textarea>
+      <label>Seu nome (opcional)</label>
+      <input id="fb-nome" placeholder="Só se quiser que a gente saiba quem é">
+      <label>Seu WhatsApp para retorno (opcional)</label>
+      <input id="fb-whatsapp" inputmode="tel" placeholder="(21) 9xxxx-xxxx">
+      <div class="linha"><button class="verde" onclick="enviarFeedback(this)">Enviar meu feedback</button></div>
+      <div id="feedback-alt"></div>
+    </div>
+    <div id="feedback-obrigado" class="oculto">
+      <div class="ok">✅ <b>Muito obrigado pelo seu feedback!</b><br>Sua opinião ajuda o Trampo Já a melhorar para empresas e trabalhadores da Baixada. ⚡</div>
+      <div class="linha"><button class="cinza" onclick="novoFeedback()">Enviar outro feedback</button></div>
+    </div>
   </div>
 </section>
 <section id="tela-auth" class="oculto"><div class="card" id="auth-card"></div></section>
@@ -306,9 +353,9 @@ async function carregarPerfil(){
 
 // ---------- Área logada ----------
 const ABAS = {
-  prestador:[["vagas","💼","Vagas"],["minhas","📋","Minhas"],["perfil","👤","Perfil"]],
-  anunciante:[["publicar","➕","Publicar"],["minhas","📋","Minhas vagas"],["perfil","👤","Perfil"]],
-  administrador:[["admin","🛠️","Admin"],["vagas","💼","Vagas"],["perfil","👤","Perfil"]]
+  prestador:[["vagas","💼","Vagas"],["minhas","📋","Minhas"],["perfil","👤","Perfil"],["duvidas","❓","Dúvidas"]],
+  anunciante:[["publicar","➕","Publicar"],["minhas","📋","Minhas vagas"],["perfil","👤","Perfil"],["duvidas","❓","Dúvidas"]],
+  administrador:[["admin","🛠️","Admin"],["vagas","💼","Vagas"],["perfil","👤","Perfil"],["duvidas","❓","Dúvidas"]]
 };
 async function entrarNoApp(){
   await renovarSePreciso();
@@ -317,6 +364,7 @@ async function entrarNoApp(){
   if(!perfil){ msg("Sua conta existe, mas o perfil ainda não foi criado. Saia e entre de novo em 1 minuto.","erro"); voltarInicio(); return; }
   aba = perfil.role==="anunciante" ? "publicar" : (perfil.role==="administrador" ? "admin" : "vagas");
   if(semFotoPrestador() && !qrPendente) aba = "perfil";
+  if(location.hash === "#duvidas" && !qrPendente) aba = "duvidas";
   mostrar("tela-app"); desenharNav(); await desenharAba();
   if(qrPendente){ const q=qrPendente; qrPendente=null; await abrirConfirmacaoQR(q.shiftId, q.tipo); }
 }
@@ -325,7 +373,11 @@ function desenharNav(){
   $("nav").innerHTML = lista.map(a=>'<button class="'+(aba===a[0]?"ativo":"")+'" onclick="irAba(\''+a[0]+'\')"><b>'+a[1]+"</b>"+a[2]+"</button>").join("")
     + '<button onclick="sair()"><b>🚪</b>Sair</button>';
 }
-async function irAba(a){ aba=a; msg(""); desenharNav(); await desenharAba(); }
+async function irAba(a){
+  aba=a; msg("");
+  try { history.replaceState(null,"", a === "duvidas" ? "#duvidas" : location.pathname + location.search); } catch(e){}
+  desenharNav(); await desenharAba();
+}
 async function desenharAba(){
   const box=$("app-conteudo"); box.innerHTML='<div class="card"><p class="muted">Carregando…</p></div>';
   try {
@@ -334,6 +386,7 @@ async function desenharAba(){
     else if(aba==="publicar") telaPublicar(box);
     else if(aba==="admin") await telaAdmin(box);
     else if(aba==="perfil") telaPerfil(box);
+    else if(aba==="duvidas") telaDuvidas(box);
   } catch(e){ box.innerHTML='<div class="card"><p>'+erroSimples(e)+'</p><button class="cinza largo" onclick="desenharAba()">Tentar de novo</button></div>'; }
 }
 function cabecalho(){
@@ -1030,24 +1083,214 @@ async function confirmarQR(shiftId, tipo, btn){
   } catch(e){ msg(erroSimples(e),"erro"); btn.disabled = false; btn.textContent = tipo === "entrada" ? "✅ Confirmar entrada" : "🏁 Confirmar saída"; }
 }
 
+
+// ---------- Dúvidas (público e logado) ----------
+function itemDuvida(pergunta, resposta){
+  return "<details><summary>" + pergunta + "</summary><p>" + resposta + "</p></details>";
+}
+function duvidasHTML(prefixo){
+  let h = "<h2>❓ Dúvidas</h2>"
+    + '<p class="muted">Toque numa pergunta para ver a resposta. É rapidinho. 🙂</p>'
+    + "<h3>🏢 Para a empresa / contratante</h3>"
+    + itemDuvida("Quanto custa contratar?",
+        "Você paga <b>a diária + 10% + R$ 5,00 por vaga</b>. Exemplo: diária de R$ 150,00 = <b>R$ 170,00 no total</b>. "
+        + "<b>Sem mensalidade.</b> O trabalhador recebe os R$ 150,00 inteiros, sem desconto.")
+    + itemDuvida("Quando eu pago?",
+        "Ao publicar a vaga, pelo Pix. A vaga só abre para candidatos <b>depois que a administração confere que o Pix caiu</b>. "
+        + "Aprovar um candidato não cobra de novo.")
+    + itemDuvida("E se ninguém aparecer, ou o trabalhador faltar?",
+        "Fale com o suporte pelo formulário no fim desta página ou pelo e-mail <b>seutrampojaoficial@gmail.com</b>. "
+        + "A gente analisa o caso e devolve conforme o caso.")
+    + itemDuvida("Como sei quem chegou?",
+        "O trabalhador mostra o <b>QR de entrada</b> e, no fim, o <b>QR de saída</b>. Você escaneia com a câmera, vê a <b>foto bem grande</b>, "
+        + "confere se é o mesmo rosto, marca a conferência e confirma. Os horários ficam registrados.")
+    + itemDuvida("O que é “documentos verificados”?",
+        "O trabalhador envia <b>RG ou CNH + selfie + comprovante de residência</b>. O selo <b>✔ documentos verificados</b> só aparece "
+        + "quando os 3 são conferidos e aprovados pela administração, em <b>até 48 horas</b>. Você vê o selo, mas nunca vê os documentos.")
+    + itemDuvida("Preciso de CLT ou agência?",
+        "Não. É <b>diária avulsa</b> pelo aplicativo, sem agência e sem mensalidade. Para não virar rotina fixa, "
+        + "o limite é de <b>8 diárias por mês</b> entre a mesma empresa e o mesmo trabalhador.")
+    + "<h3>🙋 Para o trabalhador / prestador</h3>"
+    + itemDuvida("Quanto eu recebo?",
+        "A <b>diária integral, sem desconto</b>. A taxa do Trampo Já quem paga é a empresa, não você.")
+    + itemDuvida("Quando eu recebo?",
+        "Depois que a empresa confirma sua <b>saída pelo QR</b>, toque em <b>“Solicitar meu Pix”</b> no aplicativo. "
+        + "A administração paga no seu <b>Pix principal</b>, cadastrado no Perfil, na área 🏦 Recebimento.")
+    + itemDuvida("Preciso de MEI?",
+        "<b>Não.</b> Você não precisa de MEI nem de empresa para se cadastrar e trabalhar pelas diárias.")
+    + itemDuvida("Quais documentos são obrigatórios?",
+        "São 3: <b>1) RG ou CNH, 2) selfie, 3) comprovante de residência</b>. Envie no Perfil, em Documentos. "
+        + "Enviou os 3, já pode se candidatar. A aprovação leva <b>até 48 horas</b> e o selo só aparece com os 3 aprovados.")
+    + itemDuvida("Como entro e saio do trabalho?",
+        "Na diária aprovada, abra <b>“Meu QR de entrada”</b> e mostre para a empresa escanear. No fim, mostre o <b>“Meu QR de saída”</b>. "
+        + "Pode mostrar na tela ou tirar print antes. <b>Não compartilhe seu QR:</b> a empresa confere seu rosto com sua foto bem grande.")
+    + itemDuvida("E se a empresa não confirmar minha entrada ou saída?",
+        "Não fique no prejuízo: use <b>“Relatar problema”</b> na diária ou pergunte no formulário no fim desta página, "
+        + "contando a vaga, o dia e o horário. A administração analisa os registros e resolve com você.")
+    + itemDuvida("A empresa vê meus dados?",
+        "A empresa vê seu <b>nome, foto, área, nota e selo de documentos</b>. Ela <b>não vê</b> seu telefone, seus documentos, "
+        + "seu Pix, seus dados bancários nem seus contatos de emergência. O endereço exato da vaga você só recebe depois de aprovado.")
+    + itemDuvida("Para que servem os contatos de emergência?",
+        "No Perfil você cadastra <b>3 contatos de emergência</b> (nome e telefone). Só a administração vê, e só usa "
+        + "se acontecer alguma emergência durante a diária. A empresa nunca vê.")
+    + "<h3>⚡ Geral</h3>"
+    + itemDuvida("Como faço meu cadastro?",
+        "É grátis. Na abertura, toque em <b>“Sou o prestador”</b> (quero trabalhar) ou <b>“Sou o contratante”</b> (quero contratar), "
+        + "preencha nome, e-mail, senha, WhatsApp, cidade, bairro e área. Prestador: logo depois, envie foto e documentos no Perfil.")
+    + itemDuvida("Esqueci minha senha. E agora?",
+        "Toque em <b>“Já tenho conta — Entrar”</b>, digite seu e-mail e toque em <b>“Esqueci minha senha”</b>. "
+        + "Chega um link no seu e-mail para trocar a senha. Confira também a caixa de spam.")
+    + itemDuvida("Como falo com o suporte?",
+        "Pergunte no formulário aqui embaixo ou mande e-mail para <b>seutrampojaoficial@gmail.com</b>. "
+        + "Conte o que aconteceu, com a vaga e o dia, se for sobre uma diária.")
+    + itemDuvida("Quero dar minha opinião. Onde?",
+        'Toque aqui: <a href="#feedback" onclick="abrirFeedback();return false;"><b>💬 Dê seu feedback</b></a> — '
+        + "não precisa de cadastro. O link direto é <b>seutrampoja.github.io/#feedback</b>.")
+    + '<div class="aviso" style="margin-top:18px"><h3>✍️ Ainda ficou dúvida? Pergunte aqui</h3>'
+    + '<p class="muted">Escreva sua pergunta. Nome e WhatsApp são opcionais, só para a gente responder.</p>'
+    + '<div id="' + prefixo + '-form">'
+    + '<label>Sua pergunta</label><textarea id="' + prefixo + '-pergunta" placeholder="Ex.: como pago a vaga? Preciso de MEI?"></textarea>'
+    + '<label>Seu nome (opcional)</label><input id="' + prefixo + '-nome" placeholder="Só se quiser">'
+    + '<label>Seu WhatsApp para retorno (opcional)</label><input id="' + prefixo + '-whatsapp" inputmode="tel" placeholder="(21) 9xxxx-xxxx">'
+    + '<div class="linha"><button class="verde" onclick="enviarDuvida(\'' + prefixo + '\',this)">Enviar minha pergunta</button></div>'
+    + '<div id="' + prefixo + '-alt"></div></div>'
+    + '<div id="' + prefixo + '-obrigado" class="oculto"><div class="ok">✅ <b>Pergunta enviada!</b><br>'
+    + "A administração vai ler e responder. Se deixou WhatsApp ou e-mail, o retorno vai por lá. ⚡</div>"
+    + '<div class="linha"><button class="cinza" onclick="novaDuvida(\'' + prefixo + '\')">Fazer outra pergunta</button></div></div></div>';
+  return h;
+}
+function abrirDuvidas(){
+  mostrar("tela-inicio");
+  if(location.hash !== "#duvidas") history.replaceState(null,"","#duvidas");
+  const el = $("duvidas");
+  if(el) setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}), 60);
+}
+function telaDuvidas(box){
+  box.innerHTML = cabecalho() + '<div class="card faq" id="duvidas-logado">' + duvidasHTML("duv-logado") + "</div>";
+  window.scrollTo({top:0});
+}
+function textoDuvida(prefixo){
+  const papel = perfil ? ({prestador:"Trabalhador / prestador",anunciante:"Empresa / contratante",administrador:"Administrador"}[perfil.role] || perfil.role) : "Sem cadastro";
+  return {
+    assunto: "Dúvida pública",
+    corpo: "Quem pergunta: " + papel
+      + "\n\nPergunta:\n" + $(prefixo + "-pergunta").value.trim()
+      + "\n\nNome: " + ($(prefixo + "-nome").value.trim() || (perfil && perfil.full_name) || "(não informado)")
+      + "\nWhatsApp para retorno: " + ($(prefixo + "-whatsapp").value.trim() || "(não informado)")};
+}
+function alternativaDuvidaEmail(prefixo){
+  const f = textoDuvida(prefixo);
+  const link = "mailto:seutrampojaoficial@gmail.com?subject=" + encodeURIComponent(f.assunto)
+    + "&body=" + encodeURIComponent(f.corpo);
+  $(prefixo + "-alt").innerHTML = '<div class="aviso">Não consegui enviar por aqui agora. '
+    + 'Toque no botão abaixo para mandar a mesma pergunta por e-mail, já preenchida:'
+    + '<div class="linha"><a class="btn" href="' + link + '">✉️ Enviar pergunta por e-mail</a></div></div>';
+}
+async function enviarDuvida(prefixo, btn){
+  if(!$(prefixo + "-pergunta").value.trim()){
+    msg("Escreva sua pergunta primeiro. 🙂","erro");
+    $(prefixo + "-pergunta").focus();
+    return;
+  }
+  btn.disabled = true; btn.textContent = "Enviando…";
+  const f = textoDuvida(prefixo);
+  try {
+    await api("/rest/v1/support_tickets", {method:"POST", body:{
+      profile_id: (perfil && perfil.id) || null,
+      subject: f.assunto, body: f.corpo, status: "open"}});
+    $(prefixo + "-form").classList.add("oculto");
+    $(prefixo + "-obrigado").classList.remove("oculto");
+    msg("","");
+  } catch(e){
+    btn.disabled = false; btn.textContent = "Enviar minha pergunta";
+    alternativaDuvidaEmail(prefixo);
+  }
+}
+function novaDuvida(prefixo){
+  [prefixo + "-pergunta", prefixo + "-nome", prefixo + "-whatsapp"].forEach(id=>{ $(id).value=""; });
+  $(prefixo + "-alt").innerHTML = "";
+  $(prefixo + "-obrigado").classList.add("oculto");
+  $(prefixo + "-form").classList.remove("oculto");
+}
+
+// ---------- Feedback público (sem cadastro) ----------
+let notaFeedback = 0;
+function abrirFeedback(){
+  mostrar("tela-inicio");
+  if(location.hash !== "#feedback") history.replaceState(null,"","#feedback");
+  const el = $("feedback");
+  if(el) setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}), 60);
+}
+function selecionarNotaFeedback(n, btn){
+  notaFeedback = n;
+  document.querySelectorAll("#fb-notas button").forEach(b=>b.classList.remove("sel"));
+  if(btn) btn.classList.add("sel");
+}
+function textoFeedback(){
+  const tipo = {empresa:"Empresa / contratante", trabalhador:"Trabalhador / prestador", "so-olhando":"Só olhando"}[$("fb-tipo").value] || $("fb-tipo").value;
+  return {tipo,
+    assunto: "Feedback público - nota " + (notaFeedback || "sem nota") + " - " + $("fb-tipo").value,
+    corpo: "Quem é: " + tipo + "\nNota: " + (notaFeedback ? notaFeedback + " de 5" : "não informada")
+      + "\n\nO que achou:\n" + ($("fb-achou").value.trim() || "(não escreveu)")
+      + "\n\nO que faltou ou atrapalhou:\n" + ($("fb-faltou").value.trim() || "(não escreveu)")
+      + "\n\nNome: " + ($("fb-nome").value.trim() || "(não informado)")
+      + "\nWhatsApp para retorno: " + ($("fb-whatsapp").value.trim() || "(não informado)")};
+}
+function alternativaFeedbackEmail(){
+  const f = textoFeedback();
+  const link = "mailto:seutrampojaoficial@gmail.com?subject=" + encodeURIComponent(f.assunto)
+    + "&body=" + encodeURIComponent(f.corpo);
+  $("feedback-alt").innerHTML = '<div class="aviso">Não consegui enviar por aqui agora. '
+    + 'Toque no botão abaixo para mandar o mesmo feedback por e-mail, já preenchido:'
+    + '<div class="linha"><a class="btn" href="' + link + '">✉️ Enviar feedback por e-mail</a></div></div>';
+}
+async function enviarFeedback(btn){
+  if(!notaFeedback && !$("fb-achou").value.trim() && !$("fb-faltou").value.trim()){
+    msg("Dê uma nota de 1 a 5 ou escreva rapidinho o que achou. 🙂","erro"); abrirFeedback(); return;
+  }
+  btn.disabled = true; btn.textContent = "Enviando…";
+  const f = textoFeedback();
+  try {
+    await api("/rest/v1/support_tickets", {method:"POST", body:{
+      profile_id: (perfil && perfil.id) || null,
+      subject: f.assunto, body: f.corpo, status: "open"}});
+    $("feedback-form").classList.add("oculto");
+    $("feedback-obrigado").classList.remove("oculto");
+    msg("",""); abrirFeedback();
+  } catch(e){
+    btn.disabled = false; btn.textContent = "Enviar meu feedback";
+    alternativaFeedbackEmail();
+  }
+}
+function novoFeedback(){
+  notaFeedback = 0;
+  document.querySelectorAll("#fb-notas button").forEach(b=>b.classList.remove("sel"));
+  ["fb-achou","fb-faltou","fb-nome","fb-whatsapp"].forEach(id=>{ $(id).value=""; });
+  $("feedback-alt").innerHTML = "";
+  $("feedback-obrigado").classList.add("oculto");
+  $("feedback-form").classList.remove("oculto");
+  abrirFeedback();
+}
+
 // ---------- Administrador ----------
 async function mapaPerfis(){
   const lista=await rest("profiles","select=id,full_name,whatsapp,pix_key,role,city,neighborhood,documents_verified,rating_avg,rating_count&order=created_at.desc");
   const mapa={}; (lista||[]).forEach(p=>mapa[p.id]=p); return {lista:lista||[],mapa};
 }
 async function telaAdmin(box){
-  const [pagamentos, payouts, docs, relatos, perfis, vagas] = await Promise.all([
+  const [pagamentos, payouts, docs, relatos, perfis, vagas, tickets] = await Promise.all([
     rest("job_payments","status=eq.pending&select=*,jobs(id,title,daily_value,slots,work_date,city,neighborhood,status)&order=created_at.asc"),
     rest("payouts","status=eq.requested&select=*&order=requested_at.asc"),
     rest("documents","status=eq.pending&select=*&order=created_at.asc"),
     rest("problem_reports","status=in.(open,in_review)&select=*&order=created_at.desc"),
     mapaPerfis(),
-    rest("jobs","select=id,title,status,daily_value,slots,total_due,work_date&order=created_at.desc&limit=50")
+    rest("jobs","select=id,title,status,daily_value,slots,total_due,work_date&order=created_at.desc&limit=50"),
+    rest("support_tickets","status=in.(open,in_review)&select=*&order=created_at.desc&limit=50").catch(()=>[])
   ]);
   const nome=id=>(perfis.mapa[id]||{}).full_name||"—";
   let h=cabecalho()+'<div class="card"><h2>🛠️ Administração</h2><p class="muted">'
     +perfis.lista.length+" conta(s) • "+(vagas||[]).length+" vaga(s) recentes • "
-    +(pagamentos||[]).length+" Pix para conferir • "+(payouts||[]).length+" Pix para pagar</p></div>";
+    +(pagamentos||[]).length+" Pix para conferir • "+(payouts||[]).length+" Pix para pagar • "+(tickets||[]).length+" feedback/dúvida(s)</p></div>";
 
   h+="<h2>💸 Vagas aguardando conferência de Pix</h2>";
   if(!pagamentos||!pagamentos.length) h+='<div class="card"><p class="muted">Nada aguardando. ✔</p></div>';
@@ -1084,6 +1327,14 @@ async function telaAdmin(box){
     h+='<div class="card"><h3>'+esc(r.category)+'</h3><p>'+esc(r.description)+"</p>"
      +'<p class="muted">De '+esc(nome(r.reporter_id))+" • "+horaBR(r.created_at)+"</p>"
      +'<div class="linha"><button class="verde" onclick="resolverRelato(\''+r.id+'\',this)">✔ Marcar resolvido</button></div></div>';
+  }
+
+  h+="<h2>💬 Feedbacks, dúvidas e suporte</h2>";
+  if(!tickets||!tickets.length) h+='<div class="card"><p class="muted">Nenhum feedback ou dúvida nova. Compartilhe os links seutrampoja.github.io/#feedback e seutrampoja.github.io/#duvidas</p></div>';
+  for(const t of (tickets||[])){
+    h+='<div class="card"><h3>'+esc(t.subject)+'</h3><p style="white-space:pre-wrap">'+esc(t.body)+"</p>"
+     +'<p class="muted">'+(t.profile_id ? "De "+esc(nome(t.profile_id))+" • " : "Sem cadastro • ")+horaBR(t.created_at)+"</p>"
+     +'<div class="linha"><button class="verde" onclick="resolverTicket(\''+t.id+'\',this)">✔ Marcar lido/resolvido</button></div></div>';
   }
 
   h+="<h2>👥 Contas</h2><div class='card'>"
@@ -1142,9 +1393,25 @@ async function resolverRelato(id, btn){ btn.disabled=true;
   try { await api("/rest/v1/problem_reports?id=eq."+id,{method:"PATCH",body:{status:"resolved"}});
     msg("✔ Relato resolvido.","ok"); await desenharAba();
   } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
+async function resolverTicket(id, btn){ btn.disabled=true;
+  try { await api("/rest/v1/support_tickets?id=eq."+id,{method:"PATCH",body:{status:"resolved"}});
+    msg("✔ Marcado como lido/resolvido.","ok"); await desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 // ---------- Início ----------
+$("duvidas-publicas").innerHTML = duvidasHTML("duv-publica");
 (async function iniciar(){
+  if(location.hash === "#duvidas" && !qrPendente){
+    if(sessao && sessao.user){ try { await entrarNoApp(); return; } catch(e){} }
+    mostrar("tela-inicio"); carregarVagasPublicas();
+    setTimeout(()=>{ const el=$("duvidas"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }, 250);
+    return;
+  }
   await renovarSePreciso();
+  if(location.hash === "#feedback" && !qrPendente){
+    mostrar("tela-inicio"); carregarVagasPublicas();
+    setTimeout(()=>{ const el=$("feedback"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }, 250);
+    return;
+  }
   if(sessao && sessao.user){ try { await entrarNoApp(); return; } catch(e){} }
   if(qrPendente){ const q=qrPendente; qrPendente=null; await abrirConfirmacaoQR(q.shiftId, q.tipo); return; }
   mostrar("tela-inicio"); carregarVagasPublicas();

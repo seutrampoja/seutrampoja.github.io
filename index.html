@@ -610,7 +610,7 @@ function cardEmergencia(){
   }
   return h+'<div class="linha"><button class="verde" onclick="salvarPerfil(this)">Salvar contatos</button></div></div>';
 }
-function telaPerfil(box){
+function cardSobreMim(){const texto=perfil.about_me||"";return '<div class="card"><h3>🙋 Sobre mim</h3>'+'<p class="muted">Conte um pouco de você para a empresa conhecer seu trabalho: sua experiência, seu bairro e quando você pode trabalhar.</p>'+'<label>Sobre mim (até 500 letras)</label>'+'<textarea id="per-sobre" maxlength="500" oninput="document.getElementById(\'per-sobre-conta\').textContent=this.value.length+\' de 500 letras\'" placeholder="Ex.: Tenho 3 anos de experiência como garçom em eventos e restaurantes. Moro no Centro de Nova Iguaçu e posso trabalhar fins de semana e feriados. Sou pontual e gosto de atender bem.">'+esc(texto)+'</textarea>'+'<p class="muted pequeno"><span id="per-sobre-conta">'+texto.length+' de 500 letras</span></p>'+'<div class="exig"><b>⚠️ Não coloque telefone, documento nem Pix aqui.</b> Seus contatos e seu Pix ficam escondidos no app, para sua segurança.</div>'+'<div class="linha"><button class="verde" onclick="salvarSobreMim(this)">Salvar Sobre mim</button></div></div>';} async function salvarSobreMim(btn){const texto=document.getElementById("per-sobre").value.trim().slice(0,500);btn.disabled=true;btn.textContent="Salvando…";try{const r=await api("/rest/v1/profiles?id=eq."+perfil.id,{method:"PATCH",headers:{Prefer:"return=representation"},body:{about_me:texto||null}});perfil=(r&&r[0])||Object.assign({},perfil,{about_me:texto||null});msg("✅ Sobre mim salvo!","ok");desenharAba();}catch(e){const t=String((e&&e.message)||e||"");if(/about_me|column/i.test(t))msg("O Sobre mim ainda não foi liberado no sistema. Avise a administração para ativar e tente de novo.","erro");else msg(erroSimples(e),"erro");btn.disabled=false;btn.textContent="Salvar Sobre mim";}} function telaPerfil(box){
   box.innerHTML=cabecalho()+'<div class="card"><h2>👤 Meu perfil</h2>'
   +'<label>Nome completo</label><input id="per-nome" value="'+esc(perfil.full_name||"")+'">'
   +'<label>WhatsApp (escondido do outro lado)</label><input id="per-whats" inputmode="tel" value="'+esc(perfil.whatsapp||"")+'">'
@@ -618,7 +618,7 @@ function telaPerfil(box){
   +'<label>Bairro</label><input id="per-bairro" value="'+esc(perfil.neighborhood||"")+'">'
   +campoArea("per", perfil.area||"Garçom", perfil.area_other)
   +'<div class="linha"><button class="verde" onclick="salvarPerfil(this)">Salvar</button></div></div>'
-  +(perfil.role==="prestador" ? cardRecebimento()+cardEmergencia() : "")
+  +(perfil.role==="prestador" ? cardSobreMim()+cardRecebimento()+cardEmergencia() : "")
   +(perfil.role==="prestador"
     ? '<div class="card"><h3>📸 Minha foto (minha segurança)</h3>'
       + '<div class="identidade">'+fotoHTML(perfil.full_name, perfil.avatar_path, "grande")+'</div>'

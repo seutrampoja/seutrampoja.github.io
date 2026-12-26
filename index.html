@@ -1,25 +1,740 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trampo Já</title>
-<meta name="theme-color" content="#0B4DA2">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d91">
+<title>Trampo Já — Diárias e bicos em todas as áreas</title>
+<meta name="description" content="Empresa paga antes, trabalhador recebe no Pix. Diárias e bicos em todas as áreas.">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0B4DA2;color:#fff;font-family:Arial,Helvetica,sans-serif;text-align:center;padding:24px}main{max-width:520px}img{width:96px;height:96px;border-radius:22px}h1{font-size:48px;margin:18px 0 8px}.slogan{font-size:22px;font-weight:bold;margin:0 0 14px}.texto{font-size:18px;line-height:1.45;margin:0 0 30px}.botao{display:inline-block;background:#18A957;color:#fff;text-decoration:none;font-size:22px;font-weight:bold;padding:18px 34px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}.aviso{opacity:.85;font-size:14px;margin-top:20px}
+:root{--azul:#0b3d91;--azul2:#1266d6;--verde:#0a9d58;--amarelo:#ffd400;--fundo:#eef4fb;--card:#fff;--texto:#14213d;--muted:#5b6b82;--erro:#c62828;--borda:#d7e3f2}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto)}
+header{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.topo{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;border-radius:14px;background:#fff;color:var(--azul);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;position:relative;flex:0 0 auto}
+.logo span{position:absolute;right:2px;bottom:0;font-size:20px}
+header h1{font-size:24px;margin:0;line-height:1.05}header p{margin:2px 0 0;font-size:13px;opacity:.92}
+.faixa{height:5px;background:linear-gradient(90deg,var(--verde) 0 50%,var(--amarelo) 50% 100%)}
+main{max-width:760px;margin:0 auto;padding:16px 14px 96px}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 1px 4px rgba(11,61,145,.06)}
+h2{font-size:20px;margin:4px 0 10px}h3{font-size:17px;margin:4px 0 8px}
+p{line-height:1.45}.muted{color:var(--muted);font-size:14px}.pequeno{font-size:13px}
+.grande{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:700;cursor:pointer;background:var(--azul2);color:#fff;text-decoration:none;min-height:48px}
+button:disabled{opacity:.55}.verde{background:var(--verde)}.amarelo{background:var(--amarelo);color:#3a2f00}
+.cinza{background:#e8eef6;color:var(--azul)}.vermelho{background:var(--erro)}.largo{width:100%}
+label{display:block;font-weight:700;margin:12px 0 5px;font-size:15px}
+input,select,textarea{width:100%;padding:13px;border:1.5px solid #b9cbe2;border-radius:12px;font-size:16px;background:#fff;color:var(--texto)}
+textarea{min-height:84px;resize:vertical}
+.vaga{border-left:6px solid var(--verde)}.valor{font-size:24px;font-weight:900;color:var(--azul)}
+.selo{display:inline-block;background:#e6f6ee;color:#067647;border:1px solid #9adbb5;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700}
+.tag{display:inline-block;background:#eaf2fd;color:var(--azul);padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700;margin:2px 2px 2px 0}
+.exig{background:#fff8db;border:1px solid #f2d24b;border-radius:12px;padding:10px 12px;margin:10px 0}
+.aviso{background:#eaf2fd;border:1px solid #b9d2f5;border-radius:12px;padding:12px;margin:12px 0}
+.erro{background:#fdecec;border:1px solid #f3b3b3;color:#7a1010;border-radius:12px;padding:12px;margin:12px 0}
+.ok{background:#e6f6ee;border:1px solid #9adbb5;border-radius:12px;padding:12px;margin:12px 0}
+nav.baixo{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.baixo button{flex:1;background:none;color:var(--muted);border-radius:0;font-size:13px;flex-direction:column;gap:1px;padding:8px 2px;min-height:58px}
+nav.baixo button.ativo{color:var(--azul)}nav.baixo b{font-size:20px;line-height:1}
+.linha{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.linha button{flex:1}
+.oculto{display:none!important}.chat{max-height:46vh;overflow:auto;border:1px solid var(--borda);border-radius:12px;padding:10px;background:#f7faff}
+.msg{max-width:85%;padding:9px 12px;border-radius:14px;margin:6px 0;background:#fff;border:1px solid var(--borda);clear:both}
+.msg.eu{float:right;background:#dcf2e4}.msg small{display:block;color:var(--muted);margin-top:3px}
+.codigo{word-break:break-all;background:#0f1f3d;color:#fff;border-radius:12px;padding:12px;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}
+@media(max-width:430px){.grande{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<header><div class="topo">
+<div class="logo">T<span>⚡</span></div>
+<div><h1>Trampo Já</h1><p>Diárias e bicos em todas as áreas</p></div>
+</div></header><div class="faixa"></div>
 <main>
-<img src="icon.svg" alt="Trampo Já">
-<h1>Trampo Já</h1>
-<p class="slogan">Diárias e bicos em todas as áreas</p>
-<p class="texto">Empresa paga antes, trabalhador recebe no Pix.</p>
-<a class="botao" href="https://muse.ai/s/diarias-baixada-eu6xo4wmlz7e/06_600krylcbNIK6pFmJ9Vdo2yQah2Y8AQDB5nZ8J3E">Entrar no Trampo Já</a>
-<p class="aviso">Toque no botão para entrar no aplicativo.</p>
+<div id="mensagem"></div>
+<section id="tela-inicio">
+  <div class="card">
+    <h2>Empresa paga antes.<br>Trabalhador recebe no Pix. ⚡</h2>
+    <p class="muted">Veja as vagas sem cadastro. Para trabalhar ou contratar, crie sua conta grátis.</p>
+    <h3>Quem é você?</h3>
+    <div class="grande">
+      <button class="verde" onclick="abrirCadastro('prestador')">🙋 Sou o prestador<br><small>quero trabalhar</small></button>
+      <button onclick="abrirCadastro('anunciante')">🏢 Sou o contratante<br><small>quero contratar</small></button>
+    </div>
+    <div class="linha"><button class="cinza" onclick="abrirLogin()">Já tenho conta — Entrar</button></div>
+  </div>
+  <div class="card"><h2>💼 Vagas abertas</h2><div id="vagas-publicas"><p class="muted">Carregando vagas…</p></div></div>
+  <div class="card"><h3>Como funciona</h3>
+    <p>1️⃣ A empresa publica a vaga e paga antes pelo Pix.<br>
+    2️⃣ O trabalhador se candidata e a empresa aprova.<br>
+    3️⃣ No dia: foto da chegada, check-in e check-out com OK da empresa.<br>
+    4️⃣ Terminou? A diária integral cai no Pix do trabalhador, sem desconto.</p>
+    <p class="muted pequeno">Suporte: seutrampojaoficial@gmail.com</p>
+  </div>
+</section>
+<section id="tela-auth" class="oculto"><div class="card" id="auth-card"></div></section>
+<section id="tela-app" class="oculto"><div id="app-conteudo"></div></section>
+<footer>Trampo Já • Diárias e bicos em todas as áreas ⚡</footer>
 </main>
+<nav class="baixo" id="nav" style="display:none"></nav>
+<script>
+"use strict";
+const SUPABASE_URL = "https://txpwwbqrvvmyqxklrwqh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_4YomcfxRO_Ocv8vcrY27jA_pSPhPKWD";
+const PIX_PLATAFORMA = "seutrampojaoficial@gmail.com";
+const AREAS = ["Garçom","Garçonete","Cumim / ajudante","Manobrista","Segurança","Recepcionista","Copeiro","Limpeza","Pintor","Auxiliar administrativo","Comércio / vendas","Outros"];
+let sessao = null, perfil = null, aba = "vagas", chatAtual = null;
+try { sessao = JSON.parse(localStorage.getItem("tj_sessao") || "null"); } catch(e) { sessao = null; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const moeda = v => Number(v || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const dataBR = d => d ? new Date(d + (String(d).length===10 ? "T12:00:00" : "")).toLocaleDateString("pt-BR") : "";
+const horaBR = d => d ? new Date(d).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
+const areaTxt = o => o && o.area === "Outros" && o.area_other ? o.area_other : (o ? o.area || "" : "");
+function msg(html, tipo){ $("mensagem").innerHTML = html ? '<div class="'+(tipo||"aviso")+'">'+html+"</div>" : ""; if(html) window.scrollTo({top:0,behavior:"smooth"}); }
+function erroSimples(e){
+  const t = String((e && e.message) || e || "");
+  if(/Failed to fetch|NetworkError/i.test(t)) return "Sem internet ou servidor fora do ar. Confira sua conexão e tente de novo.";
+  if(/Invalid login credentials/i.test(t)) return "E-mail ou senha não conferem. Confira e tente de novo.";
+  if(/already registered|already exists/i.test(t)) return "Esse e-mail já tem conta. Toque em “Já tenho conta — Entrar”.";
+  if(/Password should be/i.test(t)) return "A senha precisa ter pelo menos 6 caracteres.";
+  if(/Limite de 8/i.test(t)) return t;
+  if(/Não compartilhe/i.test(t)) return t;
+  if(/duplicate|unique/i.test(t)) return "Isso já foi registrado antes (talvez você já tenha se candidatado ou solicitado).";
+  if(/permission|row-level security|Sem permissão/i.test(t)) return "Você não tem permissão para isso nesta conta.";
+  if(/Email not confirmed/i.test(t)) return "Confirme seu e-mail pelo link que enviamos e depois entre.";
+  return "Não deu certo agora. Tente de novo. (" + esc(t.slice(0,160)) + ")";
+}
+async function api(caminho, opcoes){
+  opcoes = opcoes || {};
+  const headers = Object.assign({"apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer " + ((sessao && sessao.access_token) || SUPABASE_ANON_KEY)}, opcoes.headers || {});
+  if(opcoes.body && typeof opcoes.body === "object" && !(opcoes.body instanceof Blob)){
+    headers["Content-Type"] = "application/json"; opcoes.body = JSON.stringify(opcoes.body);
+  }
+  const r = await fetch(SUPABASE_URL + caminho, Object.assign({}, opcoes, {headers}));
+  const texto = await r.text(); let dados = null;
+  try { dados = texto ? JSON.parse(texto) : null; } catch(e) { dados = texto; }
+  if(!r.ok) throw new Error((dados && (dados.message || dados.msg || dados.error_description || dados.error)) || ("Erro " + r.status));
+  return dados;
+}
+const rest = (tabela, qs) => api("/rest/v1/" + tabela + (qs ? "?" + qs : ""));
+const rpc = (nome, corpo) => api("/rest/v1/rpc/" + nome, {method:"POST", body: corpo || {}});
+function salvarSessao(s){ sessao = s; if(s) localStorage.setItem("tj_sessao", JSON.stringify(s)); else localStorage.removeItem("tj_sessao"); }
+async function renovarSePreciso(){
+  if(!sessao || !sessao.refresh_token) return;
+  if(sessao.expires_at && sessao.expires_at * 1000 > Date.now() + 60000) return;
+  try { const s = await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:sessao.refresh_token}}); salvarSessao(s); }
+  catch(e){ salvarSessao(null); perfil = null; }
+}
+function mostrar(tela){
+  ["tela-inicio","tela-auth","tela-app"].forEach(id => $(id).classList.toggle("oculto", id !== tela));
+  $("nav").style.display = tela === "tela-app" ? "flex" : "none";
+}
+function opcoesArea(sel){ return AREAS.map(a => '<option '+(a===sel?"selected":"")+'>'+esc(a)+"</option>").join(""); }
+function campoArea(prefixo, sel, outro){
+  return '<label>Área</label><select id="'+prefixo+'-area" onchange="document.getElementById(\''+prefixo+'-outro-box\').classList.toggle(\'oculto\',this.value!==\'Outros\')">'+opcoesArea(sel)+"</select>"
+  + '<div id="'+prefixo+'-outro-box" class="'+(sel==="Outros"?"":"oculto")+'"><label>Qual área?</label><input id="'+prefixo+'-area-other" value="'+esc(outro||"")+'" placeholder="Escreva a área"></div>';
+}
+function lerArea(prefixo){ return {area:$(prefixo+"-area").value, area_other:$(prefixo+"-area").value==="Outros" ? $(prefixo+"-area-other").value.trim() : null}; }
+async function copiar(texto, rotulo){
+  try { await navigator.clipboard.writeText(texto); msg("✅ "+esc(rotulo||"Copiado!"),"ok"); }
+  catch(e){ prompt("Copie aqui:", texto); }
+}
+
+// ---------- Pix copia e cola (BR Code / EMV) ----------
+function crc16(str){ let crc=0xFFFF; for(let i=0;i<str.length;i++){ crc^=str.charCodeAt(i)<<8; for(let j=0;j<8;j++) crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1); crc&=0xFFFF; } return crc.toString(16).toUpperCase().padStart(4,"0"); }
+function emv(id,v){ return id+String(v.length).padStart(2,"0")+v; }
+function pixCopiaCola(chave, valor, nome, cidade){
+  const conta = emv("00","br.gov.bcb.pix") + emv("01",chave);
+  let p = emv("00","01") + emv("26",conta) + emv("52","0000") + emv("53","986")
+        + emv("54", Number(valor).toFixed(2)) + emv("58","BR")
+        + emv("59", (nome||"TRAMPO JA").slice(0,25)) + emv("60", (cidade||"NOVA IGUACU").slice(0,15))
+        + emv("62", emv("05","***")) + "6304";
+  return p + crc16(p);
+}
+// ---------- Vagas públicas ----------
+function cartaoVaga(v, logado){
+  return '<div class="card vaga"><div class="valor">'+moeda(v.daily_value)+' <small class="muted">/ diária</small></div>'
+  + "<h3>"+esc(v.title)+"</h3>"
+  + '<span class="tag">'+esc(areaTxt(v))+'</span><span class="tag">📅 '+dataBR(v.work_date)+"</span>"
+  + (v.start_time ? '<span class="tag">🕐 '+esc(String(v.start_time).slice(0,5))+(v.end_time?" às "+esc(String(v.end_time).slice(0,5)):"")+"</span>" : "")
+  + '<span class="tag">👥 '+v.slots+" vaga(s)</span>"
+  + "<p>📍 "+esc(v.neighborhood)+", "+esc(v.city)+' <span class="muted">(endereço exato só após aprovação)</span></p>'
+  + (v.description ? "<p>"+esc(v.description)+"</p>" : "")
+  + (v.requirements ? '<div class="exig"><b>⚠️ O que a empresa precisa:</b><br>'+esc(v.requirements)+"</div>" : "")
+  + (v.advertiser_rating ? '<p class="muted">⭐ Empresa nota '+esc(v.advertiser_rating)+"</p>" : "")
+  + (logado && perfil && perfil.role==="prestador"
+      ? '<button class="verde largo" onclick="candidatar(\''+v.id+'\',this)">✋ Quero essa diária</button>'
+      : (!logado ? '<button class="verde largo" onclick="abrirCadastro(\'prestador\')">✋ Quero trabalhar — criar conta grátis</button>' : ""))
+  + "</div>";
+}
+async function carregarVagasPublicas(){
+  const box = $("vagas-publicas");
+  try {
+    const vagas = await rpc("get_public_jobs");
+    box.innerHTML = vagas && vagas.length ? vagas.map(v=>cartaoVaga(v,false)).join("")
+      : '<p class="muted">Nenhuma vaga aberta agora. Volte daqui a pouco — vaga nova entra todo dia. ⚡</p>';
+  } catch(e){ box.innerHTML = '<p class="muted">Não consegui carregar as vagas agora. Toque para tentar de novo.</p><button class="cinza largo" onclick="carregarVagasPublicas()">Tentar de novo</button>'; }
+}
+// ---------- Cadastro / login ----------
+function abrirCadastro(papel){
+  msg(""); mostrar("tela-auth");
+  $("auth-card").innerHTML = "<h2>"+(papel==="anunciante"?"🏢 Conta do contratante":"🙋 Conta do prestador")+"</h2>"
+  + '<p class="muted">Grátis. Seu WhatsApp fica escondido — o outro lado nunca vê.</p>'
+  + '<label>Seu nome completo</label><input id="cad-nome" autocomplete="name">'
+  + '<label>E-mail</label><input id="cad-email" type="email" autocomplete="email">'
+  + '<label>Crie uma senha (mínimo 6)</label><input id="cad-senha" type="password" autocomplete="new-password">'
+  + '<label>WhatsApp (só números, com DDD)</label><input id="cad-whats" inputmode="tel" placeholder="21999998888">'
+  + '<label>Cidade</label><input id="cad-cidade" placeholder="Nova Iguaçu">'
+  + '<label>Bairro</label><input id="cad-bairro">'
+  + campoArea("cad", papel==="anunciante"?"Comércio / vendas":"Garçom", "")
+  + '<div class="linha"><button class="verde" onclick="cadastrar(\''+papel+'\',this)">Criar minha conta</button></div>'
+  + '<div class="linha"><button class="cinza" onclick="abrirLogin()">Já tenho conta</button><button class="cinza" onclick="voltarInicio()">Voltar</button></div>';
+}
+async function cadastrar(papel, btn){
+  const nome=$("cad-nome").value.trim(), email=$("cad-email").value.trim(), senha=$("cad-senha").value;
+  if(!nome||!email||senha.length<6){ msg("Preencha nome, e-mail e uma senha com pelo menos 6 caracteres.","erro"); return; }
+  btn.disabled=true; btn.textContent="Criando…";
+  try {
+    const a = lerArea("cad");
+    const r = await api("/auth/v1/signup",{method:"POST",body:{email,password:senha,data:{
+      role:papel, full_name:nome, whatsapp:$("cad-whats").value.replace(/\D/g,""),
+      city:$("cad-cidade").value.trim(), neighborhood:$("cad-bairro").value.trim(),
+      area:a.area, area_other:a.area_other}}});
+    if(r && r.access_token){ salvarSessao(r); await entrarNoApp(); msg("✅ Conta criada! Bem-vindo(a) ao Trampo Já.","ok"); }
+    else { abrirLogin(); msg("✅ Conta criada! Enviamos um link para <b>"+esc(email)+"</b>. Confirme o e-mail e depois entre aqui.","ok"); }
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; btn.textContent="Criar minha conta"; }
+}
+function abrirLogin(){
+  msg(""); mostrar("tela-auth");
+  $("auth-card").innerHTML = "<h2>Entrar</h2>"
+  + '<label>E-mail</label><input id="log-email" type="email" autocomplete="email">'
+  + '<label>Senha</label><input id="log-senha" type="password" autocomplete="current-password">'
+  + '<div class="linha"><button class="verde" onclick="entrar(this)">Entrar</button></div>'
+  + '<div class="linha"><button class="cinza" onclick="esqueciSenha()">Esqueci minha senha</button><button class="cinza" onclick="voltarInicio()">Voltar</button></div>';
+}
+async function entrar(btn){
+  const email=$("log-email").value.trim(), senha=$("log-senha").value;
+  if(!email||!senha){ msg("Digite e-mail e senha.","erro"); return; }
+  btn.disabled=true; btn.textContent="Entrando…";
+  try {
+    const s = await api("/auth/v1/token?grant_type=password",{method:"POST",body:{email,password:senha}});
+    salvarSessao(s); await entrarNoApp(); msg("");
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; btn.textContent="Entrar"; }
+}
+async function esqueciSenha(){
+  const email=$("log-email").value.trim();
+  if(!email){ msg("Digite seu e-mail acima primeiro.","erro"); return; }
+  try { await api("/auth/v1/recover",{method:"POST",body:{email}}); msg("Se esse e-mail tiver conta, enviamos o link para trocar a senha. Confira também o spam.","ok"); }
+  catch(e){ msg(erroSimples(e),"erro"); }
+}
+async function sair(){
+  try { await api("/auth/v1/logout",{method:"POST"}); } catch(e){}
+  salvarSessao(null); perfil=null; voltarInicio(); msg("Você saiu. Até logo! 👋","ok");
+}
+function voltarInicio(){ mostrar("tela-inicio"); carregarVagasPublicas(); }
+async function carregarPerfil(){
+  const uid = sessao && sessao.user && sessao.user.id;
+  if(!uid) return null;
+  const lista = await rest("profiles","id=eq."+uid+"&select=*");
+  perfil = lista && lista[0] ? lista[0] : null;
+  return perfil;
+}
+
+// ---------- Área logada ----------
+const ABAS = {
+  prestador:[["vagas","💼","Vagas"],["minhas","📋","Minhas"],["perfil","👤","Perfil"]],
+  anunciante:[["publicar","➕","Publicar"],["minhas","📋","Minhas vagas"],["perfil","👤","Perfil"]],
+  administrador:[["admin","🛠️","Admin"],["vagas","💼","Vagas"],["perfil","👤","Perfil"]]
+};
+async function entrarNoApp(){
+  await renovarSePreciso();
+  if(!sessao){ voltarInicio(); return; }
+  try { await carregarPerfil(); } catch(e){ msg(erroSimples(e),"erro"); }
+  if(!perfil){ msg("Sua conta existe, mas o perfil ainda não foi criado. Saia e entre de novo em 1 minuto.","erro"); voltarInicio(); return; }
+  aba = perfil.role==="anunciante" ? "publicar" : (perfil.role==="administrador" ? "admin" : "vagas");
+  mostrar("tela-app"); desenharNav(); await desenharAba();
+}
+function desenharNav(){
+  const lista = ABAS[perfil.role] || ABAS.prestador;
+  $("nav").innerHTML = lista.map(a=>'<button class="'+(aba===a[0]?"ativo":"")+'" onclick="irAba(\''+a[0]+'\')"><b>'+a[1]+"</b>"+a[2]+"</button>").join("")
+    + '<button onclick="sair()"><b>🚪</b>Sair</button>';
+}
+async function irAba(a){ aba=a; msg(""); desenharNav(); await desenharAba(); }
+async function desenharAba(){
+  const box=$("app-conteudo"); box.innerHTML='<div class="card"><p class="muted">Carregando…</p></div>';
+  try {
+    if(aba==="vagas") await telaVagas(box);
+    else if(aba==="minhas") await (perfil.role==="anunciante" ? telaMinhasVagas(box) : telaMinhasCandidaturas(box));
+    else if(aba==="publicar") telaPublicar(box);
+    else if(aba==="admin") await telaAdmin(box);
+    else if(aba==="perfil") telaPerfil(box);
+  } catch(e){ box.innerHTML='<div class="card"><p>'+erroSimples(e)+'</p><button class="cinza largo" onclick="desenharAba()">Tentar de novo</button></div>'; }
+}
+function cabecalho(){
+  const papel={prestador:"Prestador",anunciante:"Contratante",administrador:"Administrador"}[perfil.role]||perfil.role;
+  return '<div class="card"><h2>Olá, '+esc((perfil.full_name||"").split(" ")[0])+"! 👋</h2>"
+  + '<span class="tag">'+papel+"</span>"
+  + (perfil.documents_verified?' <span class="selo">✔ documentos verificados</span>':"")
+  + (perfil.rating_count?' <span class="tag">⭐ '+esc(perfil.rating_avg)+" ("+perfil.rating_count+")</span>":"")
+  + "</div>";
+}
+async function telaVagas(box){
+  const vagas = await rpc("get_public_jobs");
+  box.innerHTML = cabecalho() + "<h2>💼 Vagas abertas</h2>"
+    + (vagas && vagas.length ? vagas.map(v=>cartaoVaga(v,true)).join("")
+       : '<div class="card"><p class="muted">Nenhuma vaga aberta agora. Volte daqui a pouco. ⚡</p></div>');
+}
+async function candidatar(jobId, btn){
+  btn.disabled=true; btn.textContent="Enviando…";
+  try {
+    await api("/rest/v1/applications",{method:"POST",headers:{Prefer:"return=representation"},
+      body:{job_id:jobId, worker_id:perfil.id}});
+    msg("✅ Candidatura enviada! A empresa vai analisar. Acompanhe em <b>Minhas</b>.","ok");
+    btn.textContent="✔ Candidatura enviada";
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; btn.textContent="✋ Quero essa diária"; }
+}
+const STATUS_APP={applied:"⏳ Aguardando a empresa",approved:"✅ Aprovado!",rejected:"❌ Não foi dessa vez",cancelled:"Cancelada",completed:"✔ Concluída"};
+const STATUS_SHIFT={scheduled:"📅 Diária marcada",checkin_requested:"⏳ Aguardando OK do check-in",checked_in:"✅ Check-in confirmado",checkout_requested:"⏳ Aguardando OK do check-out",checked_out:"🏁 Check-out confirmado",cancelled:"Cancelada",no_show:"Falta registrada"};
+async function telaMinhasCandidaturas(box){
+  const [apps, shifts, payouts] = await Promise.all([
+    rest("applications","worker_id=eq."+perfil.id+"&select=*,jobs(id,title,daily_value,work_date,city,neighborhood)&order=created_at.desc"),
+    rest("shifts","worker_id=eq."+perfil.id+"&select=*,jobs(id,title,daily_value,work_date,city,neighborhood)&order=created_at.desc"),
+    rest("payouts","worker_id=eq."+perfil.id+"&select=*&order=requested_at.desc")
+  ]);
+  const shiftPorApp={}; (shifts||[]).forEach(s=>shiftPorApp[s.application_id]=s);
+  const payoutPorShift={}; (payouts||[]).forEach(p=>payoutPorShift[p.shift_id]=p);
+  let h = cabecalho() + "<h2>📋 Minhas candidaturas e diárias</h2>";
+  if(!apps || !apps.length) h += '<div class="card"><p class="muted">Você ainda não se candidatou. Veja as vagas abertas!</p><button class="verde largo" onclick="irAba(\'vagas\')">Ver vagas</button></div>';
+  for(const a of (apps||[])){
+    const j=a.jobs||{}, s=shiftPorApp[a.id];
+    h += '<div class="card"><h3>'+esc(j.title||"Vaga")+"</h3>"
+      + '<span class="tag">'+(STATUS_APP[a.status]||a.status)+"</span>"
+      + '<p class="muted">'+moeda(j.daily_value)+" • "+dataBR(j.work_date)+" • "+esc(j.neighborhood||"")+", "+esc(j.city||"")+"</p>";
+    if(a.status==="approved" && j.id) h += '<div class="linha"><button class="cinza" onclick="verEndereco(\''+j.id+'\')">📍 Ver endereço exato</button></div><div id="end-'+j.id+'"></div>';
+    if(s) h += blocoDiariaPrestador(s, a, payoutPorShift[s.id]);
+    h += '<div class="linha"><button class="cinza" onclick="abrirChat(\''+a.id+'\')">💬 Conversar com a empresa</button>'
+      + '<button class="cinza" onclick="abrirRelato(\''+(j.id||"")+'\',\''+(s?s.id:"")+'\')">⚠️ Relatar problema</button></div>'
+      + '<div id="extra-'+a.id+'"></div></div>';
+  }
+  box.innerHTML=h;
+}
+async function verEndereco(jobId){
+  try { const end = await rpc("get_job_exact_address",{p_job_id:jobId});
+    $("end-"+jobId).innerHTML='<div class="ok">📍 <b>Endereço:</b> '+esc(end||"A empresa não informou o endereço exato. Pergunte no chat.")+"</div>";
+  } catch(e){ msg(erroSimples(e),"erro"); }
+}
+function blocoDiariaPrestador(s, a, payout){
+  let h='<div class="aviso"><b>'+(STATUS_SHIFT[s.status]||s.status)+"</b>";
+  if(s.arrival_photo_at) h+='<br><span class="muted">📸 Foto da chegada enviada '+horaBR(s.arrival_photo_at)+"</span>";
+  if(s.checkin_ok_at) h+='<br><span class="muted">Check-in OK '+horaBR(s.checkin_ok_at)+"</span>";
+  if(s.checkout_ok_at) h+='<br><span class="muted">Check-out OK '+horaBR(s.checkout_ok_at)+"</span>";
+  h+="</div>";
+  if(s.status==="scheduled"){
+    h+='<label>📸 Foto da chegada (quando chegar no local)</label><input type="file" accept="image/*" capture="environment" id="foto-'+s.id+'">'
+     + '<div class="linha"><button class="cinza" onclick="enviarFotoChegada(\''+s.id+'\',this)">Enviar foto da chegada</button></div>'
+     + '<div class="linha"><button class="verde" onclick="pedirCheckin(\''+s.id+'\',this)">✅ Cheguei — pedir check-in</button></div>';
+  }
+  if(s.status==="checked_in")
+    h+='<div class="linha"><button class="verde" onclick="pedirCheckout(\''+s.id+'\',this)">🏁 Terminei — pedir check-out</button></div>';
+  if(s.status==="checked_out"){
+    if(payout) h+='<div class="ok">💸 Pix solicitado: <b>'+moeda(payout.amount)+"</b> para <b>"+esc(payout.pix_key_snapshot)+"</b><br>"
+      +(payout.status==="paid"?"✅ <b>Pago</b> em "+horaBR(payout.paid_at):"⏳ Aguardando pagamento da administração.")+"</div>"
+      + '<div class="linha"><button class="amarelo" onclick="abrirAvaliacao(\''+s.id+'\',\''+s.advertiser_id+'\',\'a empresa\',\''+a.id+'\')">⭐ Avaliar a empresa</button></div>';
+    else h+='<div class="linha"><button class="verde" onclick="solicitarPix(\''+s.id+'\','+Number((s.jobs||{}).daily_value||0)+',this)">💸 Solicitar meu Pix ('+moeda((s.jobs||{}).daily_value)+")</button></div>"
+      + '<p class="muted pequeno">A diária é integral, sem desconto. Confira sua chave Pix no Perfil.</p>';
+  }
+  return h;
+}
+async function atualizarShift(id, campos){
+  await api("/rest/v1/shifts?id=eq."+id,{method:"PATCH",headers:{Prefer:"return=representation"},body:campos});
+}
+async function enviarFotoChegada(shiftId, btn){
+  const arq=$("foto-"+shiftId).files[0];
+  if(!arq){ msg("Escolha ou tire a foto primeiro.","erro"); return; }
+  btn.disabled=true; btn.textContent="Enviando foto…";
+  try {
+    const ext=(arq.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+    const caminho=perfil.id+"/"+shiftId+"-"+Date.now()+"."+ext;
+    await api("/storage/v1/object/arrival-photos/"+caminho,{method:"POST",
+      headers:{"Content-Type":arq.type||"image/jpeg","x-upsert":"true"},body:arq});
+    await atualizarShift(shiftId,{arrival_photo_path:caminho,arrival_photo_at:new Date().toISOString()});
+    msg("✅ Foto da chegada enviada!","ok"); await desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; btn.textContent="Enviar foto da chegada"; }
+}
+async function pedirCheckin(id,btn){ btn.disabled=true;
+  try{ await atualizarShift(id,{status:"checkin_requested",checkin_requested_at:new Date().toISOString()});
+    msg("⏳ Check-in pedido! Aguarde o OK da empresa.","ok"); await desenharAba();
+  }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
+async function pedirCheckout(id,btn){ btn.disabled=true;
+  try{ await atualizarShift(id,{status:"checkout_requested",checkout_requested_at:new Date().toISOString()});
+    msg("⏳ Check-out pedido! Quando a empresa der OK, o Pix libera.","ok"); await desenharAba();
+  }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
+async function solicitarPix(shiftId, valor, btn){
+  if(!perfil.pix_key){ msg("Cadastre sua chave Pix no <b>Perfil</b> primeiro, depois volte aqui.","erro"); irAba("perfil"); return; }
+  btn.disabled=true; btn.textContent="Solicitando…";
+  try {
+    await api("/rest/v1/payouts",{method:"POST",headers:{Prefer:"return=representation"},
+      body:{shift_id:shiftId, worker_id:perfil.id, amount:valor, pix_key_snapshot:perfil.pix_key}});
+    msg("✅ Pix solicitado! A administração vai pagar "+moeda(valor)+" para <b>"+esc(perfil.pix_key)+"</b>.","ok");
+    await desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; }
+}
+
+// ---------- Chat, relato, avaliação, perfil ----------
+async function abrirChat(appId){
+  chatAtual=appId;
+  const alvo=$("extra-"+appId) || $("app-conteudo");
+  alvo.innerHTML='<div class="card"><h3>💬 Conversa</h3><p class="muted pequeno">Sem telefone, link ou chave Pix aqui — é para sua segurança.</p>'
+    +'<div class="chat" id="chat-box">Carregando…</div>'
+    +'<label>Mensagem</label><textarea id="chat-texto" placeholder="Escreva aqui…"></textarea>'
+    +'<div class="linha"><button class="verde" onclick="enviarChat(this)">Enviar</button><button class="cinza" onclick="desenharAba()">Fechar</button></div></div>';
+  alvo.scrollIntoView({behavior:"smooth"});
+  await carregarChat();
+}
+async function carregarChat(){
+  try {
+    const msgs=await rest("chat_messages","application_id=eq."+chatAtual+"&select=*&order=created_at.asc");
+    $("chat-box").innerHTML=(msgs&&msgs.length)?msgs.map(m=>'<div class="msg'+(m.sender_id===perfil.id?" eu":"")+'">'+esc(m.body)+"<small>"+horaBR(m.created_at)+"</small></div>").join("")+'<div style="clear:both"></div>'
+      :'<p class="muted">Nenhuma mensagem ainda. Diga oi! 👋</p>';
+    $("chat-box").scrollTop=999999;
+  } catch(e){ $("chat-box").innerHTML=erroSimples(e); }
+}
+async function enviarChat(btn){
+  const corpo=$("chat-texto").value.trim(); if(!corpo) return;
+  btn.disabled=true;
+  try { await api("/rest/v1/chat_messages",{method:"POST",body:{application_id:chatAtual,sender_id:perfil.id,body:corpo}});
+    $("chat-texto").value=""; await carregarChat();
+  } catch(e){ msg(erroSimples(e),"erro"); }
+  btn.disabled=false;
+}
+function abrirRelato(jobId, shiftId){
+  const alvo=$("app-conteudo");
+  alvo.innerHTML=cabecalho()+'<div class="card"><h2>⚠️ Relatar problema</h2>'
+  +'<p class="muted">Só a administração vê. O outro lado não fica sabendo.</p>'
+  +'<label>O que aconteceu?</label><select id="rel-cat"><option>Problema no pagamento</option><option>Atraso ou falta</option><option>Comportamento</option><option>Endereço / local</option><option>Outro</option></select>'
+  +'<label>Conte com suas palavras</label><textarea id="rel-desc"></textarea>'
+  +'<div class="linha"><button class="vermelho" onclick="enviarRelato(\''+jobId+'\',\''+shiftId+'\',this)">Enviar para a administração</button>'
+  +'<button class="cinza" onclick="desenharAba()">Voltar</button></div></div>';
+  window.scrollTo({top:0});
+}
+async function enviarRelato(jobId, shiftId, btn){
+  const desc=$("rel-desc").value.trim();
+  if(!desc){ msg("Conte o que aconteceu.","erro"); return; }
+  btn.disabled=true;
+  try { await api("/rest/v1/problem_reports",{method:"POST",body:{reporter_id:perfil.id,
+      job_id:jobId||null, shift_id:shiftId||null, category:$("rel-cat").value, description:desc}});
+    msg("✅ Relato enviado só para a administração. Obrigado por avisar.","ok"); await desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; }
+}
+function abrirAvaliacao(shiftId, revieweeId, quem, appId){
+  const alvo=(appId && $("extra-"+appId)) || $("app-conteudo");
+  alvo.innerHTML='<div class="card"><h3>⭐ Avaliar '+esc(quem)+"</h3>"
+  +'<label>Nota</label><select id="av-nota"><option value="5">⭐⭐⭐⭐⭐ 5 — ótimo</option><option value="4">⭐⭐⭐⭐ 4 — bom</option><option value="3">⭐⭐⭐ 3 — regular</option><option value="2">⭐⭐ 2 — ruim</option><option value="1">⭐ 1 — péssimo</option></select>'
+  +'<label>Comentário (opcional)</label><textarea id="av-comentario"></textarea>'
+  +'<div class="linha"><button class="amarelo" onclick="enviarAvaliacao(\''+shiftId+'\',\''+revieweeId+'\',this)">Enviar avaliação</button>'
+  +'<button class="cinza" onclick="desenharAba()">Voltar</button></div></div>';
+  alvo.scrollIntoView({behavior:"smooth"});
+}
+async function enviarAvaliacao(shiftId, revieweeId, btn){
+  btn.disabled=true;
+  try { await api("/rest/v1/reviews",{method:"POST",body:{shift_id:shiftId,reviewer_id:perfil.id,
+      reviewee_id:revieweeId,rating:Number($("av-nota").value),comment:$("av-comentario").value.trim()||null}});
+    msg("✅ Avaliação enviada. Obrigado!","ok"); await desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; }
+}
+function telaPerfil(box){
+  box.innerHTML=cabecalho()+'<div class="card"><h2>👤 Meu perfil</h2>'
+  +'<label>Nome completo</label><input id="per-nome" value="'+esc(perfil.full_name||"")+'">'
+  +'<label>WhatsApp (escondido do outro lado)</label><input id="per-whats" inputmode="tel" value="'+esc(perfil.whatsapp||"")+'">'
+  +(perfil.role==="prestador"?'<label>Minha chave Pix (só você e a administração veem)</label><input id="per-pix" value="'+esc(perfil.pix_key||"")+'" placeholder="e-mail, telefone, CPF ou chave aleatória">':"")
+  +'<label>Cidade</label><input id="per-cidade" value="'+esc(perfil.city||"")+'">'
+  +'<label>Bairro</label><input id="per-bairro" value="'+esc(perfil.neighborhood||"")+'">'
+  +campoArea("per", perfil.area||"Garçom", perfil.area_other)
+  +'<div class="linha"><button class="verde" onclick="salvarPerfil(this)">Salvar</button></div></div>'
+  +'<div class="card"><h3>🪪 Documentos</h3>'
+  +(perfil.documents_verified?'<p><span class="selo">✔ documentos verificados</span></p>':'<p class="muted">Envie um documento com foto (RG, CNH). Só a administração vê o arquivo; a empresa vê apenas o selo de verificado.</p>')
+  +'<label>Tipo</label><select id="doc-tipo"><option value="rg">RG</option><option value="cnh">CNH</option><option value="comprovante_residencia">Comprovante de residência</option><option value="outro">Outro</option></select>'
+  +'<label>Foto do documento</label><input type="file" accept="image/*,.pdf" id="doc-arquivo">'
+  +'<div class="linha"><button onclick="enviarDocumento(this)">Enviar documento</button></div>'
+  +'<div id="meus-docs"></div></div>'
+  +'<div class="card"><h3>⚠️ Precisa de ajuda?</h3><div class="linha"><button class="cinza" onclick="abrirRelato(\'\',\'\')">Relatar problema</button></div>'
+  +'<p class="muted pequeno">Suporte: seutrampojaoficial@gmail.com</p></div>';
+  carregarMeusDocs();
+}
+async function carregarMeusDocs(){
+  try { const docs=await rest("documents","profile_id=eq."+perfil.id+"&select=*&order=created_at.desc");
+    $("meus-docs").innerHTML=(docs&&docs.length)?docs.map(d=>'<p class="muted">'+esc(d.doc_type)+" — "+({pending:"⏳ aguardando conferência",verified:"✔ verificado",rejected:"❌ recusado, envie de novo"}[d.status]||d.status)+"</p>").join(""):"";
+  } catch(e){}
+}
+async function salvarPerfil(btn){
+  btn.disabled=true;
+  try { const a=lerArea("per");
+    const campos={full_name:$("per-nome").value.trim(),whatsapp:$("per-whats").value.replace(/\D/g,""),
+      city:$("per-cidade").value.trim(),neighborhood:$("per-bairro").value.trim(),area:a.area,area_other:a.area_other};
+    if(perfil.role==="prestador") campos.pix_key=$("per-pix").value.trim()||null;
+    const r=await api("/rest/v1/profiles?id=eq."+perfil.id,{method:"PATCH",headers:{Prefer:"return=representation"},body:campos});
+    perfil=r[0]||perfil; msg("✅ Perfil salvo!","ok"); desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; }
+}
+async function enviarDocumento(btn){
+  const arq=$("doc-arquivo").files[0];
+  if(!arq){ msg("Escolha a foto do documento primeiro.","erro"); return; }
+  btn.disabled=true; btn.textContent="Enviando…";
+  try {
+    const ext=(arq.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+    const caminho=perfil.id+"/"+$("doc-tipo").value+"-"+Date.now()+"."+ext;
+    await api("/storage/v1/object/documents/"+caminho,{method:"POST",
+      headers:{"Content-Type":arq.type||"image/jpeg","x-upsert":"true"},body:arq});
+    await api("/rest/v1/documents",{method:"POST",body:{profile_id:perfil.id,doc_type:$("doc-tipo").value,storage_path:caminho}});
+    msg("✅ Documento enviado! A administração vai conferir.","ok"); desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; btn.textContent="Enviar documento"; }
+}
+
+// ---------- Contratante ----------
+function telaPublicar(box){
+  const hoje=new Date().toISOString().slice(0,10);
+  box.innerHTML=cabecalho()+'<div class="card"><h2>➕ Publicar vaga</h2>'
+  +'<p class="muted">Você paga ao publicar: diária + 10% + R$ 5 por vaga. O trabalhador recebe a diária integral.</p>'
+  +'<label>Título da vaga</label><input id="vaga-titulo" placeholder="Ex.: Garçom para evento sábado">'
+  +campoArea("vaga","Garçom","")
+  +'<label>Valor da diária (R$)</label><input id="vaga-valor" type="number" min="1" step="0.01" inputmode="decimal" oninput="atualizarTotal()">'
+  +'<label>Quantas vagas?</label><input id="vaga-slots" type="number" min="1" step="1" value="1" oninput="atualizarTotal()">'
+  +'<label>Dia do trabalho</label><input id="vaga-data" type="date" min="'+hoje+'">'
+  +'<label>Hora de início</label><input id="vaga-inicio" type="time">'
+  +'<label>Hora de término</label><input id="vaga-fim" type="time">'
+  +'<label>Cidade</label><input id="vaga-cidade" value="'+esc(perfil.city||"")+'">'
+  +'<label>Bairro (aparece para todos)</label><input id="vaga-bairro" value="'+esc(perfil.neighborhood||"")+'">'
+  +'<label>Endereço exato (só quem for aprovado vê)</label><input id="vaga-endereco">'
+  +'<label>Descrição do trabalho</label><textarea id="vaga-desc"></textarea>'
+  +'<label>⚠️ O que a empresa precisa / exigências</label><textarea id="vaga-exig" placeholder="Ex.: roupa preta, chegar 30 min antes, experiência com bandeja"></textarea>'
+  +'<div class="aviso" id="vaga-total">Preencha o valor da diária para ver o total.</div>'
+  +'<div class="linha"><button class="verde" onclick="publicarVaga(this)">Publicar e pagar</button></div>'
+  +'<div id="vaga-pix"></div></div>';
+}
+function calcTotal(){ const v=Number($("vaga-valor").value||0), s=Math.max(1,parseInt($("vaga-slots").value||"1",10));
+  return {v,s,taxa:Math.round(v*s*0.10*100)/100,admin:s*5,total:Math.round(v*s*1.10*100)/100+s*5}; }
+function atualizarTotal(){ const c=calcTotal();
+  $("vaga-total").innerHTML=c.v>0
+    ? "Diárias: "+moeda(c.v*c.s)+" ("+c.s+" × "+moeda(c.v)+")<br>Taxa da plataforma (10%): "+moeda(c.taxa)
+      +"<br>Taxa administrativa: "+moeda(c.admin)+"<br><b>Total a pagar no Pix: "+moeda(c.total)+"</b>"
+    : "Preencha o valor da diária para ver o total."; }
+async function publicarVaga(btn){
+  const titulo=$("vaga-titulo").value.trim(), c=calcTotal(), data=$("vaga-data").value;
+  if(!titulo||c.v<=0||!data||!$("vaga-cidade").value.trim()||!$("vaga-bairro").value.trim()){
+    msg("Preencha título, valor da diária, dia, cidade e bairro.","erro"); return; }
+  btn.disabled=true; btn.textContent="Publicando…";
+  try {
+    const a=lerArea("vaga");
+    const vagas=await api("/rest/v1/jobs",{method:"POST",headers:{Prefer:"return=representation"},body:{
+      advertiser_id:perfil.id,title:titulo,area:a.area,area_other:a.area_other,
+      description:$("vaga-desc").value.trim()||null,requirements:$("vaga-exig").value.trim()||null,
+      daily_value:c.v,slots:c.s,work_date:data,
+      start_time:$("vaga-inicio").value||null,end_time:$("vaga-fim").value||null,
+      city:$("vaga-cidade").value.trim(),neighborhood:$("vaga-bairro").value.trim(),
+      exact_address:$("vaga-endereco").value.trim()||null,status:"awaiting_payment"}});
+    const vaga=vagas[0], total=Number(vaga.total_due||c.total);
+    await api("/rest/v1/job_payments",{method:"POST",headers:{Prefer:"return=representation"},body:{
+      job_id:vaga.id,advertiser_id:perfil.id,amount:total,pix_destination:PIX_PLATAFORMA,status:"pending"}});
+    await api("/rest/v1/jobs?id=eq."+vaga.id,{method:"PATCH",body:{status:"awaiting_review"}});
+    const codigo=pixCopiaCola(PIX_PLATAFORMA,total,"TRAMPO JA","NOVA IGUACU");
+    $("vaga-pix").innerHTML='<div class="ok"><h3>💸 Pague '+moeda(total)+" no Pix para a vaga entrar</h3>"
+      +"<p>Chave Pix: <b>"+PIX_PLATAFORMA+"</b></p>"
+      +'<div class="linha"><button class="cinza" onclick="copiar(\''+PIX_PLATAFORMA+'\',\'Chave Pix copiada!\')">Copiar chave Pix</button></div>'
+      +'<p class="muted">Ou use o código copia e cola (já vem com o valor):</p>'
+      +'<div class="codigo">'+esc(codigo)+"</div>"
+      +'<div class="linha"><button class="verde" onclick="copiar(\''+codigo+'\',\'Código Pix copiado!\')">Copiar código Pix</button></div>'
+      +'<p>Depois de pagar, a administração confere o recebimento e a vaga abre para os trabalhadores. '
+      +'Acompanhe em <b>Minhas vagas</b>.</p></div>';
+    $("vaga-pix").scrollIntoView({behavior:"smooth"});
+    btn.textContent="✔ Vaga registrada — aguardando Pix";
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; btn.textContent="Publicar e pagar"; }
+}
+const STATUS_JOB={draft:"Rascunho",awaiting_payment:"⏳ Aguardando pagamento",awaiting_review:"⏳ Aguardando conferência do Pix",open:"✅ Aberta",filled:"Preenchida",completed:"✔ Concluída",cancelled:"Cancelada"};
+async function telaMinhasVagas(box){
+  const [vagas, shifts] = await Promise.all([
+    rest("jobs","advertiser_id=eq."+perfil.id+"&select=*&order=created_at.desc"),
+    rest("shifts","advertiser_id=eq."+perfil.id+"&select=*,jobs(id,title,daily_value,work_date)&order=created_at.desc")
+  ]);
+  let h=cabecalho()+"<h2>📋 Minhas vagas</h2>";
+  if(!vagas||!vagas.length) h+='<div class="card"><p class="muted">Você ainda não publicou vaga.</p><button class="verde largo" onclick="irAba(\'publicar\')">Publicar vaga</button></div>';
+  for(const v of (vagas||[])){
+    h+='<div class="card"><h3>'+esc(v.title)+'</h3><span class="tag">'+(STATUS_JOB[v.status]||v.status)+"</span>"
+     +'<p class="muted">'+moeda(v.daily_value)+" × "+v.slots+" vaga(s) • total "+moeda(v.total_due)+" • "+dataBR(v.work_date)
+     +" • "+esc(v.neighborhood)+", "+esc(v.city)+"</p>"
+     +(v.requirements?'<div class="exig"><b>⚠️ Exigências:</b> '+esc(v.requirements)+"</div>":"")
+     +'<div class="linha"><button onclick="verCandidatos(\''+v.id+'\')">👥 Ver candidatos</button></div>'
+     +'<div id="cand-'+v.id+'"></div></div>';
+  }
+  const ativos=(shifts||[]).filter(s=>["scheduled","checkin_requested","checked_in","checkout_requested","checked_out"].includes(s.status));
+  if(ativos.length){
+    h+="<h2>🕐 Diárias</h2>";
+    for(const s of ativos){
+      const j=s.jobs||{};
+      h+='<div class="card"><h3>'+esc(j.title||"Diária")+'</h3><span class="tag">'+(STATUS_SHIFT[s.status]||s.status)+"</span>"
+       +'<p class="muted">'+dataBR(j.work_date)+" • "+moeda(j.daily_value)+"</p>";
+      if(s.arrival_photo_at) h+='<p class="muted">📸 Foto da chegada enviada '+horaBR(s.arrival_photo_at)+"</p>";
+      if(s.status==="checkin_requested") h+='<div class="linha"><button class="verde" onclick="confirmarCheckin(\''+s.id+'\',this)">✅ Dar OK no check-in</button></div>';
+      if(s.status==="checkout_requested") h+='<div class="linha"><button class="verde" onclick="confirmarCheckout(\''+s.id+'\',this)">🏁 Dar OK no check-out</button></div>';
+      if(s.status==="checked_out") h+='<div class="linha"><button class="amarelo" onclick="abrirAvaliacao(\''+s.id+'\',\''+s.worker_id+'\',\'o trabalhador\',\'\')">⭐ Avaliar o trabalhador</button></div>';
+      h+='<div class="linha"><button class="cinza" onclick="abrirChat(\''+s.application_id+'\')">💬 Conversar</button>'
+       +'<button class="cinza" onclick="abrirRelato(\''+(j.id||"")+'\',\''+s.id+'\')">⚠️ Relatar problema</button></div>'
+       +'<div id="extra-'+s.application_id+'"></div></div>';
+    }
+  }
+  box.innerHTML=h;
+}
+async function verCandidatos(jobId){
+  const box=$("cand-"+jobId); box.innerHTML='<p class="muted">Carregando candidatos…</p>';
+  try {
+    const lista=await rpc("get_candidates",{p_job_id:jobId});
+    if(!lista||!lista.length){ box.innerHTML='<p class="muted">Nenhum candidato ainda.</p>'; return; }
+    box.innerHTML=lista.map(c=>'<div class="aviso"><b>'+esc(c.full_name)+"</b> "
+      +(c.documents_verified?'<span class="selo">✔ documentos verificados</span>':"")
+      +'<br><span class="muted">'+esc(areaTxt(c))+" • "+esc(c.neighborhood||"")+", "+esc(c.city||"")
+      +(c.rating_count?" • ⭐ "+esc(c.rating_avg)+" ("+c.rating_count+")":" • sem avaliações ainda")
+      +"<br>"+(STATUS_APP[c.application_status]||c.application_status)+"</span>"
+      +(c.application_status==="applied"
+        ? '<div class="linha"><button class="verde" onclick="aprovarCandidato(\''+c.application_id+'\',\''+jobId+'\',\''+c.worker_id+'\',this)">✅ Aprovar</button>'
+          +'<button class="vermelho" onclick="recusarCandidato(\''+c.application_id+'\',\''+jobId+'\',this)">Recusar</button></div>'
+        : "")
+      +'<div class="linha"><button class="cinza" onclick="abrirChat(\''+c.application_id+'\')">💬 Conversar</button></div>'
+      +'<div id="extra-'+c.application_id+'"></div></div>').join("");
+  } catch(e){ box.innerHTML="<p>"+erroSimples(e)+"</p>"; }
+}
+async function aprovarCandidato(appId, jobId, workerId, btn){
+  btn.disabled=true; btn.textContent="Aprovando…";
+  try {
+    await api("/rest/v1/applications?id=eq."+appId,{method:"PATCH",body:{status:"approved",decided_at:new Date().toISOString()}});
+    await api("/rest/v1/shifts",{method:"POST",headers:{Prefer:"return=representation"},body:{
+      application_id:appId,job_id:jobId,worker_id:workerId,advertiser_id:perfil.id,status:"scheduled"}});
+    msg("✅ Candidato aprovado! A diária foi marcada e ele já vê o endereço exato.","ok");
+    await desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; btn.textContent="✅ Aprovar"; }
+}
+async function recusarCandidato(appId, jobId, btn){
+  btn.disabled=true;
+  try { await api("/rest/v1/applications?id=eq."+appId,{method:"PATCH",body:{status:"rejected",decided_at:new Date().toISOString()}});
+    msg("Candidato recusado.","ok"); await verCandidatos(jobId);
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; }
+}
+async function confirmarCheckin(id,btn){ btn.disabled=true;
+  try{ await atualizarShift(id,{status:"checked_in",checkin_ok_by:perfil.id,checkin_ok_at:new Date().toISOString()});
+    msg("✅ Check-in confirmado!","ok"); await desenharAba();
+  }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
+async function confirmarCheckout(id,btn){ btn.disabled=true;
+  try{ await atualizarShift(id,{status:"checked_out",checkout_ok_by:perfil.id,checkout_ok_at:new Date().toISOString()});
+    msg("🏁 Check-out confirmado! O trabalhador já pode solicitar o Pix.","ok"); await desenharAba();
+  }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
+
+// ---------- Administrador ----------
+async function mapaPerfis(){
+  const lista=await rest("profiles","select=id,full_name,whatsapp,pix_key,role,city,neighborhood,documents_verified,rating_avg,rating_count&order=created_at.desc");
+  const mapa={}; (lista||[]).forEach(p=>mapa[p.id]=p); return {lista:lista||[],mapa};
+}
+async function telaAdmin(box){
+  const [pagamentos, payouts, docs, relatos, perfis, vagas] = await Promise.all([
+    rest("job_payments","status=eq.pending&select=*,jobs(id,title,daily_value,slots,work_date,city,neighborhood,status)&order=created_at.asc"),
+    rest("payouts","status=eq.requested&select=*&order=requested_at.asc"),
+    rest("documents","status=eq.pending&select=*&order=created_at.asc"),
+    rest("problem_reports","status=in.(open,in_review)&select=*&order=created_at.desc"),
+    mapaPerfis(),
+    rest("jobs","select=id,title,status,daily_value,slots,total_due,work_date&order=created_at.desc&limit=50")
+  ]);
+  const nome=id=>(perfis.mapa[id]||{}).full_name||"—";
+  let h=cabecalho()+'<div class="card"><h2>🛠️ Administração</h2><p class="muted">'
+    +perfis.lista.length+" conta(s) • "+(vagas||[]).length+" vaga(s) recentes • "
+    +(pagamentos||[]).length+" Pix para conferir • "+(payouts||[]).length+" Pix para pagar</p></div>";
+
+  h+="<h2>💸 Vagas aguardando conferência de Pix</h2>";
+  if(!pagamentos||!pagamentos.length) h+='<div class="card"><p class="muted">Nada aguardando. ✔</p></div>';
+  for(const p of (pagamentos||[])){ const j=p.jobs||{};
+    h+='<div class="card"><h3>'+esc(j.title||"Vaga")+"</h3>"
+     +'<p>Empresa: <b>'+esc(nome(p.advertiser_id))+"</b> • "+moeda(j.daily_value)+" × "+(j.slots||1)
+     +" • "+dataBR(j.work_date)+" • "+esc(j.neighborhood||"")+", "+esc(j.city||"")+"</p>"
+     +'<p class="valor">'+moeda(p.amount)+'</p><p class="muted">Confira esse valor no seu banco (chave '+esc(p.pix_destination)+"). Só confirme se caiu.</p>"
+     +'<div class="linha"><button class="verde" onclick="confirmarPagamento(\''+p.id+'\',\''+p.job_id+'\',this)">✅ Caiu — liberar vaga</button>'
+     +'<button class="vermelho" onclick="rejeitarPagamento(\''+p.id+'\',this)">Não caiu</button></div></div>';
+  }
+
+  h+="<h2>💸 Solicitações de Pix para pagar</h2>";
+  if(!payouts||!payouts.length) h+='<div class="card"><p class="muted">Nenhuma solicitação. ✔</p></div>';
+  for(const p of (payouts||[])){
+    h+='<div class="card"><h3>'+esc(nome(p.worker_id))+'</h3><p class="valor">'+moeda(p.amount)+"</p>"
+     +"<p>Chave Pix: <b>"+esc(p.pix_key_snapshot)+'</b><br><span class="muted">Solicitado '+horaBR(p.requested_at)+"</span></p>"
+     +'<div class="linha"><button class="cinza" onclick="copiar(\''+esc(p.pix_key_snapshot).replace(/'/g,"\\'")+'\',\'Chave Pix copiada!\')">Copiar chave</button>'
+     +'<button class="verde" onclick="marcarPago(\''+p.id+'\',this)">✅ Já paguei</button></div></div>';
+  }
+
+  h+="<h2>🪪 Documentos pendentes</h2>";
+  if(!docs||!docs.length) h+='<div class="card"><p class="muted">Nenhum documento pendente. ✔</p></div>';
+  for(const d of (docs||[])){
+    h+='<div class="card"><h3>'+esc(nome(d.profile_id))+'</h3><p class="muted">'+esc(d.doc_type)+" • enviado "+horaBR(d.created_at)+"</p>"
+     +'<div class="linha"><button class="cinza" onclick="abrirArquivo(\'documents\',\''+esc(d.storage_path)+'\')">👁️ Ver documento</button>'
+     +'<button class="verde" onclick="verificarDoc(\''+d.id+'\',\''+d.profile_id+'\',this)">✔ Verificar</button>'
+     +'<button class="vermelho" onclick="recusarDoc(\''+d.id+'\',this)">Recusar</button></div></div>';
+  }
+
+  h+="<h2>⚠️ Relatos de problema</h2>";
+  if(!relatos||!relatos.length) h+='<div class="card"><p class="muted">Nenhum relato aberto. ✔</p></div>';
+  for(const r of (relatos||[])){
+    h+='<div class="card"><h3>'+esc(r.category)+'</h3><p>'+esc(r.description)+"</p>"
+     +'<p class="muted">De '+esc(nome(r.reporter_id))+" • "+horaBR(r.created_at)+"</p>"
+     +'<div class="linha"><button class="verde" onclick="resolverRelato(\''+r.id+'\',this)">✔ Marcar resolvido</button></div></div>';
+  }
+
+  h+="<h2>👥 Contas</h2><div class='card'>"
+    +(perfis.lista.length?perfis.lista.map(p=>"<p><b>"+esc(p.full_name)+"</b> <span class='tag'>"+esc(p.role)+"</span>"
+      +(p.documents_verified?' <span class="selo">✔ docs</span>':"")
+      +'<br><span class="muted">'+esc(p.neighborhood||"")+", "+esc(p.city||"")+(p.whatsapp?" • WhatsApp "+esc(p.whatsapp):"")+"</span></p>").join("")
+      :'<p class="muted">Nenhuma conta ainda.</p>')+"</div>";
+  h+="<h2>💼 Vagas recentes</h2><div class='card'>"
+    +((vagas&&vagas.length)?vagas.map(v=>"<p><b>"+esc(v.title)+"</b> <span class='tag'>"+(STATUS_JOB[v.status]||v.status)+"</span>"
+      +'<br><span class="muted">'+moeda(v.daily_value)+" × "+v.slots+" • total "+moeda(v.total_due)+" • "+dataBR(v.work_date)+"</span></p>").join("")
+      :'<p class="muted">Nenhuma vaga ainda.</p>')+"</div>";
+  box.innerHTML=h;
+}
+async function confirmarPagamento(pagId, jobId, btn){ btn.disabled=true;
+  try {
+    await api("/rest/v1/job_payments?id=eq."+pagId,{method:"PATCH",body:{status:"confirmed",confirmed_by:perfil.id,confirmed_at:new Date().toISOString()}});
+    await api("/rest/v1/jobs?id=eq."+jobId,{method:"PATCH",body:{status:"open",published_at:new Date().toISOString()}});
+    msg("✅ Pagamento confirmado e vaga liberada!","ok"); await desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
+async function rejeitarPagamento(pagId, btn){ btn.disabled=true;
+  try { await api("/rest/v1/job_payments?id=eq."+pagId,{method:"PATCH",body:{status:"rejected",confirmed_by:perfil.id,confirmed_at:new Date().toISOString()}});
+    msg("Pagamento marcado como não recebido. A vaga continua escondida.","ok"); await desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
+async function marcarPago(payoutId, btn){ btn.disabled=true;
+  try { await api("/rest/v1/payouts?id=eq."+payoutId,{method:"PATCH",body:{status:"paid",paid_by:perfil.id,paid_at:new Date().toISOString()}});
+    msg("✅ Repasse marcado como pago!","ok"); await desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
+async function abrirArquivo(bucket, caminho){
+  try { const r=await api("/storage/v1/object/sign/"+bucket+"/"+caminho,{method:"POST",body:{expiresIn:3600}});
+    const url=SUPABASE_URL+"/storage/v1"+(r.signedURL||r.signedUrl||"");
+    window.open(url,"_blank");
+  } catch(e){ msg(erroSimples(e),"erro"); }
+}
+async function verificarDoc(docId, profileId, btn){ btn.disabled=true;
+  try {
+    await api("/rest/v1/documents?id=eq."+docId,{method:"PATCH",body:{status:"verified",reviewed_by:perfil.id,reviewed_at:new Date().toISOString()}});
+    await api("/rest/v1/profiles?id=eq."+profileId,{method:"PATCH",body:{documents_verified:true}});
+    msg("✔ Documento verificado — o selo já aparece para as empresas.","ok"); await desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
+async function recusarDoc(docId, btn){ btn.disabled=true;
+  try { await api("/rest/v1/documents?id=eq."+docId,{method:"PATCH",body:{status:"rejected",reviewed_by:perfil.id,reviewed_at:new Date().toISOString()}});
+    msg("Documento recusado.","ok"); await desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
+async function resolverRelato(id, btn){ btn.disabled=true;
+  try { await api("/rest/v1/problem_reports?id=eq."+id,{method:"PATCH",body:{status:"resolved"}});
+    msg("✔ Relato resolvido.","ok"); await desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
+// ---------- Início ----------
+(async function iniciar(){
+  await renovarSePreciso();
+  if(sessao && sessao.user){ try { await entrarNoApp(); return; } catch(e){} }
+  mostrar("tela-inicio"); carregarVagasPublicas();
+})();
+</script>
 </body>
 </html>

@@ -137,6 +137,22 @@ function avisoSemFoto(){
     + 'Sem foto, outra pessoa pode tentar usar seu QR e você pode perder a diária.'
     + '<div class="linha"><button class="amarelo" onclick="irAba(\'perfil\')">Enviar minha foto agora</button></div></div>';
 }
+// Documentos obrigatórios do prestador (decisão do dono)
+const DOCS_OBRIGATORIOS=[
+  {chave:"identidade",titulo:"1) RG ou CNH",tipos:["rg","cnh"],ajuda:"Foto do seu RG ou da sua CNH, com seu nome e sua foto bem visíveis."},
+  {chave:"selfie",titulo:"2) Selfie",tipos:["selfie"],ajuda:"Foto do seu rosto, de frente. Se conseguir, segure seu documento ao lado do rosto."},
+  {chave:"residencia",titulo:"3) Comprovante de residência",tipos:["comprovante_residencia"],ajuda:"Conta de luz, água, internet ou outro comprovante com seu endereço."}
+];
+function statusItemDoc(docs,item){
+  const doItem=(docs||[]).filter(d=>item.tipos.includes(d.doc_type));
+  if(doItem.some(d=>d.status==="verified")) return "verified";
+  if(doItem.some(d=>d.status==="pending")) return "pending";
+  if(doItem.length) return "rejected";
+  return "falta";
+}
+function docsQueFaltamEnviar(docs){ return DOCS_OBRIGATORIOS.filter(i=>["falta","rejected"].includes(statusItemDoc(docs,i))); }
+function docsQueFaltamVerificar(docs){ return DOCS_OBRIGATORIOS.filter(i=>statusItemDoc(docs,i)!=="verified"); }
+const TEXTO_STATUS_DOC={falta:"❌ falta enviar",pending:"⏳ aguardando conferência",verified:"✔ verificado",rejected:"❌ recusado — envie de novo"};
 function msg(html, tipo){ $("mensagem").innerHTML = html ? '<div class="'+(tipo||"aviso")+'">'+html+"</div>" : ""; if(html) window.scrollTo({top:0,behavior:"smooth"}); }
 function erroSimples(e){
   const t = String((e && e.message) || e || "");
@@ -227,7 +243,7 @@ function abrirCadastro(papel){
   msg(""); mostrar("tela-auth");
   $("auth-card").innerHTML = "<h2>"+(papel==="anunciante"?"🏢 Conta do contratante":"🙋 Conta do prestador")+"</h2>"
   + '<p class="muted">Grátis. Seu WhatsApp fica escondido — o outro lado nunca vê.</p>'
-  + (papel==="prestador" ? '<div class="aviso">📸 <b>Logo após o cadastro, envie sua foto.</b> Sua foto é sua segurança: a empresa confere seu rosto na entrada.</div>' : "")
+  + (papel==="prestador" ? '<div class="aviso">📸 <b>Logo após o cadastro, envie sua foto e seus documentos.</b> Sua foto é sua segurança: a empresa confere seu rosto na entrada.<br><b>Documentos obrigatórios para se candidatar:</b> 1) RG ou CNH, 2) selfie, 3) comprovante de residência. Você envia no Perfil; só a administração vê os arquivos.</div>' : "")
   + '<label>Seu nome completo</label><input id="cad-nome" autocomplete="name">'
   + '<label>E-mail</label><input id="cad-email" type="email" autocomplete="email">'
   + '<label>Crie uma senha (mínimo 6)</label><input id="cad-senha" type="password" autocomplete="new-password">'
@@ -336,8 +352,19 @@ async function telaVagas(box){
        : '<div class="card"><p class="muted">Nenhuma vaga aberta agora. Volte daqui a pouco. ⚡</p></div>');
 }
 async function candidatar(jobId, btn){
-  btn.disabled=true; btn.textContent="Enviando…";
+  btn.disabled=true; btn.textContent="Conferindo documentos…";
   try {
+    const docs=await rest("documents","profile_id=eq."+perfil.id+"&select=doc_type,status");
+    const faltam=docsQueFaltamEnviar(docs);
+    if(faltam.length){
+      btn.disabled=false; btn.textContent="✋ Quero essa diária";
+      msg("<b>Antes de se candidatar, envie seus documentos obrigatórios.</b><br>Falta enviar: <b>"
+        + faltam.map(i=>esc(i.titulo.replace(/^\d+\) /,""))).join(", ") + "</b>.<br>"
+        + "Você não precisa esperar a conferência: enviou os 3, já pode se candidatar. Prazo de aprovação dos documentos: até 48 horas."
+        + '<div class="linha"><button class="amarelo" onclick="irAba(\'perfil\')">Enviar documentos no Perfil</button></div>',"erro");
+      return;
+    }
+    btn.textContent="Enviando…";
     await api("/rest/v1/applications",{method:"POST",headers:{Prefer:"return=representation"},
       body:{job_id:jobId, worker_id:perfil.id}});
     msg("✅ Candidatura enviada! A empresa vai analisar. Acompanhe em <b>Minhas</b>.","ok");
@@ -397,7 +424,7 @@ function blocoDiariaPrestador(s, a, payout){
       +(payout.status==="paid"?"✅ <b>Pago</b> em "+horaBR(payout.paid_at):"⏳ Aguardando pagamento da administração.")+"</div>"
       + '<div class="linha"><button class="amarelo" onclick="abrirAvaliacao(\''+s.id+'\',\''+s.advertiser_id+'\',\'a empresa\',\''+a.id+'\')">⭐ Avaliar a empresa</button></div>';
     else h+='<div class="linha"><button class="verde" onclick="solicitarPix(\''+s.id+'\','+Number((s.jobs||{}).daily_value||0)+',this)">💸 Solicitar meu Pix ('+moeda((s.jobs||{}).daily_value)+")</button></div>"
-      + '<p class="muted pequeno">A diária é integral, sem desconto. Confira sua chave Pix no Perfil.</p>';
+      + '<p class="muted pequeno">A diária é integral, sem desconto. Confira seu Pix principal no Perfil, na área 🏦 Recebimento.</p>';
   }
   return h;
 }
@@ -426,7 +453,7 @@ async function pedirCheckout(id,btn){ btn.disabled=true;
     msg("⏳ Check-out pedido! Quando a empresa der OK, o Pix libera.","ok"); await desenharAba();
   }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 async function solicitarPix(shiftId, valor, btn){
-  if(!perfil.pix_key){ msg("Cadastre sua chave Pix no <b>Perfil</b> primeiro, depois volte aqui.","erro"); irAba("perfil"); return; }
+  if(!perfil.pix_key){ msg("Cadastre seu Pix principal no <b>Perfil</b>, na área 🏦 Recebimento, primeiro, depois volte aqui.","erro"); irAba("perfil"); return; }
   btn.disabled=true; btn.textContent="Solicitando…";
   try {
     await api("/rest/v1/payouts",{method:"POST",headers:{Prefer:"return=representation"},
@@ -498,15 +525,47 @@ async function enviarAvaliacao(shiftId, revieweeId, btn){
     msg("✅ Avaliação enviada. Obrigado!","ok"); await desenharAba();
   } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; }
 }
+function formatarTelefone(campo){
+  let d=campo.value.replace(/\D/g,"").slice(0,11);
+  if(d.length>6) campo.value="("+d.slice(0,2)+") "+d.slice(2,d.length-4)+"-"+d.slice(-4);
+  else if(d.length>2) campo.value="("+d.slice(0,2)+") "+d.slice(2);
+  else if(d.length) campo.value="("+d;
+  else campo.value="";
+}
+function cardRecebimento(){
+  const tipo=perfil.bank_account_type||"";
+  return '<div class="card"><h3>🏦 Recebimento</h3>'
+  +'<p class="muted">É para cá que vai o dinheiro da sua diária. <b>Só você e a administração veem</b> estes dados — a empresa nunca vê.</p>'
+  +'<label>Pix principal para recebimento</label><input id="per-pix" value="'+esc(perfil.pix_key||"")+'" placeholder="e-mail, telefone, CPF ou chave aleatória">'
+  +'<p class="muted pequeno">Confira bem: a diária é paga neste Pix principal ao terminar o trabalho.</p>'
+  +'<label>Banco</label><input id="per-banco" value="'+esc(perfil.bank_name||"")+'" placeholder="Ex.: Inter, Nubank, Caixa, Itaú">'
+  +'<label>Agência</label><input id="per-agencia" inputmode="numeric" value="'+esc(perfil.bank_agency||"")+'" placeholder="Ex.: 0001">'
+  +'<label>Conta</label><input id="per-conta" inputmode="numeric" value="'+esc(perfil.bank_account||"")+'" placeholder="Número da conta com dígito">'
+  +'<label>Tipo de conta</label><select id="per-tipo-conta">'
+  +'<option value=""'+(tipo===""?" selected":"")+'>Escolha…</option>'
+  +'<option value="corrente"'+(tipo==="corrente"?" selected":"")+'>Conta corrente</option>'
+  +'<option value="poupanca"'+(tipo==="poupanca"?" selected":"")+'>Conta poupança</option></select>'
+  +'<div class="linha"><button class="verde" onclick="salvarPerfil(this)">Salvar recebimento</button></div></div>';
+}
+function cardEmergencia(){
+  let h='<div class="card"><h3>🚨 Contatos de emergência</h3>'
+  +'<p class="muted">Deixe <b>3 telefones</b> de pessoas próximas. <b>Só a administração usa</b>, e só em caso de emergência durante a diária. A empresa não vê.</p>';
+  for(let i=1;i<=3;i++){
+    h+='<h3 style="margin-top:14px">Contato '+i+'</h3>'
+    +'<label>Nome</label><input id="per-emerg'+i+'-nome" value="'+esc(perfil["emergency_contact_"+i+"_name"]||"")+'" placeholder="Ex.: Maria (mãe)">'
+    +'<label>Telefone</label><input id="per-emerg'+i+'-fone" inputmode="tel" oninput="formatarTelefone(this)" value="'+esc(perfil["emergency_contact_"+i+"_phone"]||"")+'" placeholder="(21) 9xxxx-xxxx">';
+  }
+  return h+'<div class="linha"><button class="verde" onclick="salvarPerfil(this)">Salvar contatos</button></div></div>';
+}
 function telaPerfil(box){
   box.innerHTML=cabecalho()+'<div class="card"><h2>👤 Meu perfil</h2>'
   +'<label>Nome completo</label><input id="per-nome" value="'+esc(perfil.full_name||"")+'">'
   +'<label>WhatsApp (escondido do outro lado)</label><input id="per-whats" inputmode="tel" value="'+esc(perfil.whatsapp||"")+'">'
-  +(perfil.role==="prestador"?'<label>Minha chave Pix (só você e a administração veem)</label><input id="per-pix" value="'+esc(perfil.pix_key||"")+'" placeholder="e-mail, telefone, CPF ou chave aleatória">':"")
   +'<label>Cidade</label><input id="per-cidade" value="'+esc(perfil.city||"")+'">'
   +'<label>Bairro</label><input id="per-bairro" value="'+esc(perfil.neighborhood||"")+'">'
   +campoArea("per", perfil.area||"Garçom", perfil.area_other)
   +'<div class="linha"><button class="verde" onclick="salvarPerfil(this)">Salvar</button></div></div>'
+  +(perfil.role==="prestador" ? cardRecebimento()+cardEmergencia() : "")
   +(perfil.role==="prestador"
     ? '<div class="card"><h3>📸 Minha foto (minha segurança)</h3>'
       + '<div class="identidade">'+fotoHTML(perfil.full_name, perfil.avatar_path, "grande")+'</div>'
@@ -518,20 +577,43 @@ function telaPerfil(box){
       + '<input type="file" accept="image/*" capture="user" id="per-foto">'
       + '<div class="linha"><button class="verde" onclick="enviarFotoPerfil(this)">'+(perfil.avatar_path ? "Trocar foto" : "Enviar foto")+'</button></div></div>'
     : "")
-  +'<div class="card"><h3>🪪 Documentos</h3>'
-  +(perfil.documents_verified?'<p><span class="selo">✔ documentos verificados</span></p>':'<p class="muted">Envie um documento com foto (RG, CNH). Só a administração vê o arquivo; a empresa vê apenas o selo de verificado.</p>')
-  +'<label>Tipo</label><select id="doc-tipo"><option value="rg">RG</option><option value="cnh">CNH</option><option value="comprovante_residencia">Comprovante de residência</option><option value="outro">Outro</option></select>'
-  +'<label>Foto do documento</label><input type="file" accept="image/*,.pdf" id="doc-arquivo">'
-  +'<div class="linha"><button onclick="enviarDocumento(this)">Enviar documento</button></div>'
-  +'<div id="meus-docs"></div></div>'
+  +(perfil.role==="prestador" ? '<div class="card"><h3>🪪 Documentos obrigatórios</h3>'
+  +(perfil.documents_verified?'<p><span class="selo">✔ documentos verificados</span></p>':"")
+  +'<p class="muted">Para se candidatar, envie os <b>3 documentos obrigatórios</b> abaixo: <b>1) RG ou CNH, 2) selfie, 3) comprovante de residência</b>. '
+  +'Você não precisa esperar a conferência para se candidatar — enviou os 3, já pode. O selo <b>“documentos verificados”</b> só aparece quando os 3 forem conferidos e aprovados. <b>Prazo de aprovação dos documentos: até 48 horas.</b> '
+  +'Só a administração vê os arquivos; a empresa vê apenas o selo.</p>'
+  +'<div id="meus-docs"><p class="muted">Carregando seus documentos…</p></div>'
+  +'<h3 style="margin-top:16px">Outro documento (opcional)</h3>'
+  +'<label>Foto ou PDF</label><input type="file" accept="image/*,.pdf" id="doc-arquivo-outro">'
+  +'<div class="linha"><button class="cinza" onclick="enviarDocumento(this,\'outro\')">Enviar outro documento</button></div></div>' : "")
   +'<div class="card"><h3>⚠️ Precisa de ajuda?</h3><div class="linha"><button class="cinza" onclick="abrirRelato(\'\',\'\')">Relatar problema</button></div>'
   +'<p class="muted pequeno">Suporte: seutrampojaoficial@gmail.com</p></div>';
-  carregarMeusDocs();
+  if(perfil.role==="prestador") carregarMeusDocs();
 }
 async function carregarMeusDocs(){
+  const box=$("meus-docs"); if(!box) return;
   try { const docs=await rest("documents","profile_id=eq."+perfil.id+"&select=*&order=created_at.desc");
-    $("meus-docs").innerHTML=(docs&&docs.length)?docs.map(d=>'<p class="muted">'+esc(d.doc_type)+" — "+({pending:"⏳ aguardando conferência",verified:"✔ verificado",rejected:"❌ recusado, envie de novo"}[d.status]||d.status)+"</p>").join(""):"";
-  } catch(e){}
+    let h=DOCS_OBRIGATORIOS.map(item=>{
+      const st=statusItemDoc(docs,item);
+      const captura=item.chave==="selfie"?' capture="user"':"";
+      const escolha=item.chave==="identidade"
+        ? '<label>Qual documento?</label><select id="doc-tipo-identidade"><option value="rg">RG</option><option value="cnh">CNH</option></select>' : "";
+      return '<div class="aviso"><b>'+esc(item.titulo)+'</b> — '+TEXTO_STATUS_DOC[st]
+        +'<br><span class="muted">'+esc(item.ajuda)+'</span>'+escolha
+        +'<label>'+(st==="falta"?"Enviar foto":st==="rejected"?"Enviar de novo":"Trocar foto")+'</label>'
+        +'<input type="file" accept="image/*,.pdf"'+captura+' id="doc-arquivo-'+item.chave+'">'
+        +'<div class="linha"><button class="verde" onclick="enviarDocumento(this,\''+item.chave+'\')">'
+        +(st==="falta"?"Enviar":st==="rejected"?"Enviar de novo":"Trocar")+'</button></div></div>';
+    }).join("");
+    const outros=(docs||[]).filter(d=>d.doc_type==="outro");
+    if(outros.length) h+='<p class="muted">Outro documento enviado: '
+      +outros.map(d=>({pending:"⏳ aguardando conferência",verified:"✔ verificado",rejected:"❌ recusado"}[d.status]||d.status)).join(", ")+"</p>";
+    const faltam=docsQueFaltamEnviar(docs);
+    h+= faltam.length
+      ? '<div class="erro"><b>Falta enviar: '+faltam.map(i=>esc(i.titulo.replace(/^\d+\) /,""))).join(", ")+'.</b> Sem os 3 enviados, você ainda não consegue se candidatar.</div>'
+      : '<div class="ok">✅ <b>Os 3 documentos obrigatórios foram enviados.</b> Você já pode se candidatar, mesmo enquanto a administração confere.</div>';
+    box.innerHTML=h;
+  } catch(e){ box.innerHTML='<p class="muted">Não consegui carregar seus documentos agora. Recarregue a página.</p>'; }
 }
 async function enviarFotoPerfil(btn){
   const arq=$("per-foto").files[0];
@@ -561,23 +643,55 @@ async function salvarPerfil(btn){
   try { const a=lerArea("per");
     const campos={full_name:$("per-nome").value.trim(),whatsapp:$("per-whats").value.replace(/\D/g,""),
       city:$("per-cidade").value.trim(),neighborhood:$("per-bairro").value.trim(),area:a.area,area_other:a.area_other};
-    if(perfil.role==="prestador") campos.pix_key=$("per-pix").value.trim()||null;
-    const r=await api("/rest/v1/profiles?id=eq."+perfil.id,{method:"PATCH",headers:{Prefer:"return=representation"},body:campos});
-    perfil=r[0]||perfil; msg("✅ Perfil salvo!","ok"); desenharAba();
+    let extras=null;
+    if(perfil.role==="prestador"){
+      campos.pix_key=$("per-pix").value.trim()||null;
+      extras={bank_name:$("per-banco").value.trim()||null,
+        bank_agency:$("per-agencia").value.trim()||null,
+        bank_account:$("per-conta").value.trim()||null,
+        bank_account_type:$("per-tipo-conta").value||null};
+      for(let i=1;i<=3;i++){
+        const nome=$("per-emerg"+i+"-nome").value.trim();
+        const fone=$("per-emerg"+i+"-fone").value.trim();
+        if(fone && fone.replace(/\D/g,"").length<10){
+          msg("O telefone do contato de emergência "+i+" parece incompleto. Confira o DDD e o número, ex.: (21) 9xxxx-xxxx.","erro");
+          btn.disabled=false; return;
+        }
+        extras["emergency_contact_"+i+"_name"]=nome||null;
+        extras["emergency_contact_"+i+"_phone"]=fone||null;
+      }
+    }
+    try {
+      const r=await api("/rest/v1/profiles?id=eq."+perfil.id,{method:"PATCH",headers:{Prefer:"return=representation"},body:Object.assign({},campos,extras||{})});
+      perfil=r[0]||perfil; msg("✅ Perfil salvo!","ok"); desenharAba();
+    } catch(e){
+      const t=String((e&&e.message)||e||"");
+      if(extras && /bank_|emergency_contact|column/i.test(t)){
+        const r=await api("/rest/v1/profiles?id=eq."+perfil.id,{method:"PATCH",headers:{Prefer:"return=representation"},body:campos});
+        perfil=r[0]||perfil;
+        msg("Seu perfil básico foi salvo, mas a área de recebimento e contatos de emergência ainda não foi liberada no sistema. Avise a administração e tente salvar de novo depois.","erro");
+        desenharAba();
+      } else throw e;
+    }
   } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; }
 }
-async function enviarDocumento(btn){
-  const arq=$("doc-arquivo").files[0];
+async function enviarDocumento(btn, chave){
+  chave=chave||"outro";
+  const campo=$("doc-arquivo-"+chave);
+  const arq=campo && campo.files[0];
   if(!arq){ msg("Escolha a foto do documento primeiro.","erro"); return; }
+  const tipo = chave==="identidade" ? $("doc-tipo-identidade").value
+             : chave==="selfie" ? "selfie"
+             : chave==="residencia" ? "comprovante_residencia" : "outro";
   btn.disabled=true; btn.textContent="Enviando…";
   try {
     const ext=(arq.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-    const caminho=perfil.id+"/"+$("doc-tipo").value+"-"+Date.now()+"."+ext;
+    const caminho=perfil.id+"/"+tipo+"-"+Date.now()+"."+ext;
     await api("/storage/v1/object/documents/"+caminho,{method:"POST",
       headers:{"Content-Type":arq.type||"image/jpeg","x-upsert":"true"},body:arq});
-    await api("/rest/v1/documents",{method:"POST",body:{profile_id:perfil.id,doc_type:$("doc-tipo").value,storage_path:caminho}});
-    msg("✅ Documento enviado! A administração vai conferir.","ok"); desenharAba();
-  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; btn.textContent="Enviar documento"; }
+    await api("/rest/v1/documents",{method:"POST",body:{profile_id:perfil.id,doc_type:tipo,storage_path:caminho}});
+    msg("✅ Documento enviado! A administração vai conferir. Enviando os 3 obrigatórios, você já pode se candidatar.","ok"); desenharAba();
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; btn.textContent="Enviar"; }
 }
 
 // ---------- Contratante ----------
@@ -961,7 +1075,7 @@ async function telaAdmin(box){
     h+='<div class="card"><h3>'+esc(nome(d.profile_id))+'</h3><p class="muted">'+esc(d.doc_type)+" • enviado "+horaBR(d.created_at)+"</p>"
      +'<div class="linha"><button class="cinza" onclick="abrirArquivo(\'documents\',\''+esc(d.storage_path)+'\')">👁️ Ver documento</button>'
      +'<button class="verde" onclick="verificarDoc(\''+d.id+'\',\''+d.profile_id+'\',this)">✔ Verificar</button>'
-     +'<button class="vermelho" onclick="recusarDoc(\''+d.id+'\',this)">Recusar</button></div></div>';
+     +'<button class="vermelho" onclick="recusarDoc(\''+d.id+'\',\''+d.profile_id+'\',this)">Recusar</button></div></div>';
   }
 
   h+="<h2>⚠️ Relatos de problema</h2>";
@@ -1003,15 +1117,26 @@ async function abrirArquivo(bucket, caminho){
     window.open(url,"_blank");
   } catch(e){ msg(erroSimples(e),"erro"); }
 }
+async function recalcularSeloDocs(profileId){
+  const docs=await rest("documents","profile_id=eq."+profileId+"&select=doc_type,status");
+  const faltam=docsQueFaltamVerificar(docs);
+  await api("/rest/v1/profiles?id=eq."+profileId,{method:"PATCH",body:{documents_verified:faltam.length===0}});
+  return faltam;
+}
 async function verificarDoc(docId, profileId, btn){ btn.disabled=true;
   try {
     await api("/rest/v1/documents?id=eq."+docId,{method:"PATCH",body:{status:"verified",reviewed_by:perfil.id,reviewed_at:new Date().toISOString()}});
-    await api("/rest/v1/profiles?id=eq."+profileId,{method:"PATCH",body:{documents_verified:true}});
-    msg("✔ Documento verificado — o selo já aparece para as empresas.","ok"); await desenharAba();
+    const faltam=await recalcularSeloDocs(profileId);
+    msg(faltam.length
+      ? "✔ Documento verificado. <b>Selo ainda não ligado:</b> falta verificar "+faltam.length+" de 3 ("+faltam.map(i=>esc(i.titulo.replace(/^\d+\) /,""))).join(", ")+")."
+      : "✔ Os 3 documentos obrigatórios estão verificados — o selo já aparece para as empresas.","ok");
+    await desenharAba();
   } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
-async function recusarDoc(docId, btn){ btn.disabled=true;
+async function recusarDoc(docId, profileId, btn){ btn.disabled=true;
   try { await api("/rest/v1/documents?id=eq."+docId,{method:"PATCH",body:{status:"rejected",reviewed_by:perfil.id,reviewed_at:new Date().toISOString()}});
-    msg("Documento recusado.","ok"); await desenharAba();
+    const faltam=profileId ? await recalcularSeloDocs(profileId) : [];
+    msg("Documento recusado."+(faltam.length?" Selo desligado até os 3 obrigatórios estarem verificados (falta verificar "+faltam.length+" de 3).":""),"ok");
+    await desenharAba();
   } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 async function resolverRelato(id, btn){ btn.disabled=true;
   try { await api("/rest/v1/problem_reports?id=eq."+id,{method:"PATCH",body:{status:"resolved"}});

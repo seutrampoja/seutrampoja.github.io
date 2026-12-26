@@ -474,10 +474,10 @@ function blocoDiariaPrestador(s, a, payout){
     h+='<div class="linha"><button class="verde" onclick="pedirCheckout(\''+s.id+'\',this)">🏁 Terminei — pedir check-out</button></div>';
   if(s.status==="checked_out"){
     if(payout) h+='<div class="ok">💸 Pix solicitado: <b>'+moeda(payout.amount)+"</b> para <b>"+esc(payout.pix_key_snapshot)+"</b><br>"
-      +(payout.status==="paid"?"✅ <b>Pago</b> em "+horaBR(payout.paid_at):"⏳ Aguardando pagamento da administração.")+"</div>"
+      +(payout.status==="paid"?"✅ <b>Pago</b> em "+horaBR(payout.paid_at):"⏳ Aguardando pagamento da administração. Pix cai em até 2 horas.")+"</div>"
       + '<div class="linha"><button class="amarelo" onclick="abrirAvaliacao(\''+s.id+'\',\''+s.advertiser_id+'\',\'a empresa\',\''+a.id+'\')">⭐ Avaliar a empresa</button></div>';
-    else h+='<div class="linha"><button class="verde" onclick="solicitarPix(\''+s.id+'\','+Number((s.jobs||{}).daily_value||0)+',this)">💸 Solicitar meu Pix ('+moeda((s.jobs||{}).daily_value)+")</button></div>"
-      + '<p class="muted pequeno">A diária é integral, sem desconto. Confira seu Pix principal no Perfil, na área 🏦 Recebimento.</p>';
+    else h+='<div class="linha"><button class="verde" onclick="solicitarPix(\''+s.id+'\','+Number((s.jobs||{}).daily_value||0)+',this)">💸 Solicitar meu Pix — Pix cai em até 2 horas ('+moeda((s.jobs||{}).daily_value)+")</button></div>"
+      + '<p class="muted pequeno">A diária é integral, sem desconto. Confira seu Pix principal no Perfil, na área 🏦 Recebimento. Pix cai em até 2 horas.</p>';
   }
   return h;
 }
@@ -503,7 +503,7 @@ async function pedirCheckin(id,btn){ btn.disabled=true;
   }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 async function pedirCheckout(id,btn){ btn.disabled=true;
   try{ await atualizarShift(id,{status:"checkout_requested",checkout_requested_at:new Date().toISOString()});
-    msg("⏳ Check-out pedido! Quando a empresa der OK, o Pix libera.","ok"); await desenharAba();
+    msg("⏳ Check-out pedido! Quando a empresa der OK, o Pix libera. Pix cai em até 2 horas.","ok"); await desenharAba();
   }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 async function solicitarPix(shiftId, valor, btn){
   if(!perfil.pix_key){ msg("Cadastre seu Pix principal no <b>Perfil</b>, na área 🏦 Recebimento, primeiro, depois volte aqui.","erro"); irAba("perfil"); return; }
@@ -511,7 +511,7 @@ async function solicitarPix(shiftId, valor, btn){
   try {
     await api("/rest/v1/payouts",{method:"POST",headers:{Prefer:"return=representation"},
       body:{shift_id:shiftId, worker_id:perfil.id, amount:valor, pix_key_snapshot:perfil.pix_key}});
-    msg("✅ Pix solicitado! A administração vai pagar "+moeda(valor)+" para <b>"+esc(perfil.pix_key)+"</b>.","ok");
+    msg("✅ Pix solicitado! Pix cai em até 2 horas. A administração vai pagar "+moeda(valor)+" para <b>"+esc(perfil.pix_key)+"</b>.","ok");
     await desenharAba();
   } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; }
 }
@@ -887,7 +887,7 @@ async function confirmarCheckin(id,btn){ btn.disabled=true;
   }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 async function confirmarCheckout(id,btn){ btn.disabled=true;
   try{ await atualizarShift(id,{status:"checked_out",checkout_ok_by:perfil.id,checkout_ok_at:new Date().toISOString()});
-    msg("🏁 Check-out confirmado! O trabalhador já pode solicitar o Pix.","ok"); await desenharAba();
+    msg("🏁 Check-out confirmado! O trabalhador já pode solicitar o Pix. Pix cai em até 2 horas.","ok"); await desenharAba();
   }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 
 
@@ -1115,7 +1115,7 @@ function duvidasHTML(prefixo){
         "A <b>diária integral, sem desconto</b>. A taxa do Trampo Já quem paga é a empresa, não você.")
     + itemDuvida("Quando eu recebo?",
         "Depois que a empresa confirma sua <b>saída pelo QR</b>, toque em <b>“Solicitar meu Pix”</b> no aplicativo. "
-        + "A administração paga no seu <b>Pix principal</b>, cadastrado no Perfil, na área 🏦 Recebimento.")
+        + "A administração paga no seu <b>Pix principal</b>, cadastrado no Perfil, na área 🏦 Recebimento. Pix cai em até 2 horas.")
     + itemDuvida("Preciso de MEI?",
         "<b>Não.</b> Você não precisa de MEI nem de empresa para se cadastrar e trabalhar pelas diárias.")
     + itemDuvida("Quais documentos são obrigatórios?",

@@ -42,6 +42,17 @@ nav.baixo button.ativo{color:var(--azul)}nav.baixo b{font-size:20px;line-height:
 .msg{max-width:85%;padding:9px 12px;border-radius:14px;margin:6px 0;background:#fff;border:1px solid var(--borda);clear:both}
 .msg.eu{float:right;background:#dcf2e4}.msg small{display:block;color:var(--muted);margin-top:3px}
 .codigo{word-break:break-all;background:#0f1f3d;color:#fff;border-radius:12px;padding:12px;font-size:13px}
+.qr-img{display:block;width:min(320px,85vw);height:auto;margin:12px auto;border:6px solid #fff;border-radius:16px;box-shadow:0 2px 12px rgba(11,61,145,.18);background:#fff}
+.qr-codigo{font-size:20px;font-weight:800;word-break:break-all;text-align:center;background:#eaf2fd;border:2px dashed var(--azul2);border-radius:12px;padding:14px}
+#qr-video{width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:cover}
+.foto-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--azul);color:#fff;font-weight:900;overflow:hidden;flex:0 0 auto;vertical-align:middle}
+.foto-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.foto-wrap.pequena{width:52px;height:52px;font-size:20px}
+.foto-wrap.media{width:72px;height:72px;font-size:26px}
+.foto-wrap.grande{width:min(88vw,340px);height:min(88vw,340px);font-size:110px;border:5px solid var(--amarelo);box-shadow:0 4px 18px rgba(11,61,145,.25)}
+.identidade{text-align:center;padding:8px 0 4px}
+.conferir-rosto{display:flex;gap:10px;align-items:flex-start;background:#fff8db;border:2px solid #f2d24b;border-radius:12px;padding:14px;margin:12px 0;font-weight:700;line-height:1.4}
+.conferir-rosto input{width:26px;height:26px;flex:0 0 auto;margin-top:2px}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}
 @media(max-width:430px){.grande{grid-template-columns:1fr}}
 </style>
@@ -68,7 +79,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}
   <div class="card"><h3>Como funciona</h3>
     <p>1️⃣ A empresa publica a vaga e paga antes pelo Pix.<br>
     2️⃣ O trabalhador se candidata e a empresa aprova.<br>
-    3️⃣ No dia: foto da chegada, check-in e check-out com OK da empresa.<br>
+    3️⃣ No dia: o trabalhador mostra o QR de entrada e o de saída; a empresa escaneia e confirma na hora.<br>
     4️⃣ Terminou? A diária integral cai no Pix do trabalhador, sem desconto.</p>
     <p class="muted pequeno">Suporte: seutrampojaoficial@gmail.com</p>
   </div>
@@ -85,6 +96,14 @@ const SUPABASE_ANON_KEY = "sb_publishable_4YomcfxRO_Ocv8vcrY27jA_pSPhPKWD";
 const PIX_PLATAFORMA = "seutrampojaoficial@gmail.com";
 const AREAS = ["Garçom","Garçonete","Cumim / ajudante","Manobrista","Segurança","Recepcionista","Copeiro","Limpeza","Pintor","Auxiliar administrativo","Comércio / vendas","Outros"];
 let sessao = null, perfil = null, aba = "vagas", chatAtual = null;
+let qrPendente = null, qrStream = null, qrTimer = null;
+(function lerQRdaURL(){
+  try {
+    const q = new URLSearchParams(location.search);
+    const id = (q.get("qr") || "").trim(), tipo = (q.get("tipo") || "").trim().toLowerCase();
+    if(/^[0-9a-fA-F-]{36}$/.test(id) && (tipo === "entrada" || tipo === "saida")) qrPendente = {shiftId:id, tipo:tipo};
+  } catch(e){}
+})();
 try { sessao = JSON.parse(localStorage.getItem("tj_sessao") || "null"); } catch(e) { sessao = null; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -92,6 +111,32 @@ const moeda = v => Number(v || 0).toLocaleString("pt-BR",{style:"currency",curre
 const dataBR = d => d ? new Date(d + (String(d).length===10 ? "T12:00:00" : "")).toLocaleDateString("pt-BR") : "";
 const horaBR = d => d ? new Date(d).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
 const areaTxt = o => o && o.area === "Outros" && o.area_other ? o.area_other : (o ? o.area || "" : "");
+function urlFoto(path){
+  if(!path) return "";
+  const t=String(path).trim();
+  if(/^https?:\/\//i.test(t)) return t;
+  return SUPABASE_URL + "/storage/v1/object/public/avatars/" + t.split("/").map(encodeURIComponent).join("/");
+}
+function iniciais(nome){
+  const partes=String(nome||"?").trim().split(/\s+/).filter(Boolean);
+  return ((partes[0]||"?")[0] + (partes.length>1 ? partes[partes.length-1][0] : "")).toUpperCase();
+}
+function fotoHTML(nome, path, tamanho){
+  const url=urlFoto(path);
+  return '<span class="foto-wrap '+(tamanho||"media")+'" aria-label="Foto de '+esc(nome||"trabalhador")+'">'
+    + '<span>'+esc(iniciais(nome))+'</span>'
+    + (url ? '<img src="'+esc(url)+'" alt="Foto de '+esc(nome||"trabalhador")+'" onerror="this.remove()">' : "")
+    + '</span>';
+}
+function semFotoPrestador(){
+  return !!(perfil && perfil.role==="prestador" && ("avatar_path" in perfil) && !perfil.avatar_path);
+}
+function avisoSemFoto(){
+  if(!semFotoPrestador()) return "";
+  return '<div class="erro"><b>📸 Falta sua foto!</b><br>Sua foto é sua segurança: a empresa confere seu rosto na entrada. '
+    + 'Sem foto, outra pessoa pode tentar usar seu QR e você pode perder a diária.'
+    + '<div class="linha"><button class="amarelo" onclick="irAba(\'perfil\')">Enviar minha foto agora</button></div></div>';
+}
 function msg(html, tipo){ $("mensagem").innerHTML = html ? '<div class="'+(tipo||"aviso")+'">'+html+"</div>" : ""; if(html) window.scrollTo({top:0,behavior:"smooth"}); }
 function erroSimples(e){
   const t = String((e && e.message) || e || "");
@@ -182,6 +227,7 @@ function abrirCadastro(papel){
   msg(""); mostrar("tela-auth");
   $("auth-card").innerHTML = "<h2>"+(papel==="anunciante"?"🏢 Conta do contratante":"🙋 Conta do prestador")+"</h2>"
   + '<p class="muted">Grátis. Seu WhatsApp fica escondido — o outro lado nunca vê.</p>'
+  + (papel==="prestador" ? '<div class="aviso">📸 <b>Logo após o cadastro, envie sua foto.</b> Sua foto é sua segurança: a empresa confere seu rosto na entrada.</div>' : "")
   + '<label>Seu nome completo</label><input id="cad-nome" autocomplete="name">'
   + '<label>E-mail</label><input id="cad-email" type="email" autocomplete="email">'
   + '<label>Crie uma senha (mínimo 6)</label><input id="cad-senha" type="password" autocomplete="new-password">'
@@ -254,7 +300,9 @@ async function entrarNoApp(){
   try { await carregarPerfil(); } catch(e){ msg(erroSimples(e),"erro"); }
   if(!perfil){ msg("Sua conta existe, mas o perfil ainda não foi criado. Saia e entre de novo em 1 minuto.","erro"); voltarInicio(); return; }
   aba = perfil.role==="anunciante" ? "publicar" : (perfil.role==="administrador" ? "admin" : "vagas");
+  if(semFotoPrestador() && !qrPendente) aba = "perfil";
   mostrar("tela-app"); desenharNav(); await desenharAba();
+  if(qrPendente){ const q=qrPendente; qrPendente=null; await abrirConfirmacaoQR(q.shiftId, q.tipo); }
 }
 function desenharNav(){
   const lista = ABAS[perfil.role] || ABAS.prestador;
@@ -274,11 +322,12 @@ async function desenharAba(){
 }
 function cabecalho(){
   const papel={prestador:"Prestador",anunciante:"Contratante",administrador:"Administrador"}[perfil.role]||perfil.role;
-  return '<div class="card"><h2>Olá, '+esc((perfil.full_name||"").split(" ")[0])+"! 👋</h2>"
+  return '<div class="card"><div style="display:flex;gap:12px;align-items:center">'+fotoHTML(perfil.full_name, perfil.avatar_path, "pequena")
+  + '<h2 style="margin:0">Olá, '+esc((perfil.full_name||"").split(" ")[0])+"! 👋</h2></div>"
   + '<span class="tag">'+papel+"</span>"
   + (perfil.documents_verified?' <span class="selo">✔ documentos verificados</span>':"")
   + (perfil.rating_count?' <span class="tag">⭐ '+esc(perfil.rating_avg)+" ("+perfil.rating_count+")</span>":"")
-  + "</div>";
+  + "</div>" + avisoSemFoto();
 }
 async function telaVagas(box){
   const vagas = await rpc("get_public_jobs");
@@ -331,6 +380,11 @@ function blocoDiariaPrestador(s, a, payout){
   if(s.checkin_ok_at) h+='<br><span class="muted">Check-in OK '+horaBR(s.checkin_ok_at)+"</span>";
   if(s.checkout_ok_at) h+='<br><span class="muted">Check-out OK '+horaBR(s.checkout_ok_at)+"</span>";
   h+="</div>";
+  if(s.status==="scheduled" || s.status==="checkin_requested")
+    h+='<div class="linha"><button class="amarelo" onclick="mostrarMeuQR(\''+s.id+'\',\'entrada\')">📱 Meu QR de entrada</button></div>';
+  if(s.status==="checked_in" || s.status==="checkout_requested")
+    h+='<div class="linha"><button class="amarelo" onclick="mostrarMeuQR(\''+s.id+'\',\'saida\')">📱 Meu QR de saída</button></div>';
+  h+='<div id="meu-qr-'+s.id+'"></div>';
   if(s.status==="scheduled"){
     h+='<label>📸 Foto da chegada (quando chegar no local)</label><input type="file" accept="image/*" capture="environment" id="foto-'+s.id+'">'
      + '<div class="linha"><button class="cinza" onclick="enviarFotoChegada(\''+s.id+'\',this)">Enviar foto da chegada</button></div>'
@@ -453,6 +507,17 @@ function telaPerfil(box){
   +'<label>Bairro</label><input id="per-bairro" value="'+esc(perfil.neighborhood||"")+'">'
   +campoArea("per", perfil.area||"Garçom", perfil.area_other)
   +'<div class="linha"><button class="verde" onclick="salvarPerfil(this)">Salvar</button></div></div>'
+  +(perfil.role==="prestador"
+    ? '<div class="card"><h3>📸 Minha foto (minha segurança)</h3>'
+      + '<div class="identidade">'+fotoHTML(perfil.full_name, perfil.avatar_path, "grande")+'</div>'
+      + '<p><b>Sua foto é sua segurança: a empresa confere seu rosto na entrada.</b> '
+      + 'Use uma foto sua, de frente, com o rosto bem visível. É essa foto que aparece para a empresa quando ela escaneia seu QR.</p>'
+      + (perfil.avatar_path ? '<p class="muted">Foto enviada ✔ Você pode trocar quando quiser.</p>'
+                            : '<div class="erro"><b>Você ainda não enviou sua foto.</b> Sem foto, a empresa não tem como conferir se é você mesmo na entrada.</div>')
+      + '<label>'+(perfil.avatar_path ? "Trocar minha foto" : "Enviar minha foto")+'</label>'
+      + '<input type="file" accept="image/*" capture="user" id="per-foto">'
+      + '<div class="linha"><button class="verde" onclick="enviarFotoPerfil(this)">'+(perfil.avatar_path ? "Trocar foto" : "Enviar foto")+'</button></div></div>'
+    : "")
   +'<div class="card"><h3>🪪 Documentos</h3>'
   +(perfil.documents_verified?'<p><span class="selo">✔ documentos verificados</span></p>':'<p class="muted">Envie um documento com foto (RG, CNH). Só a administração vê o arquivo; a empresa vê apenas o selo de verificado.</p>')
   +'<label>Tipo</label><select id="doc-tipo"><option value="rg">RG</option><option value="cnh">CNH</option><option value="comprovante_residencia">Comprovante de residência</option><option value="outro">Outro</option></select>'
@@ -467,6 +532,29 @@ async function carregarMeusDocs(){
   try { const docs=await rest("documents","profile_id=eq."+perfil.id+"&select=*&order=created_at.desc");
     $("meus-docs").innerHTML=(docs&&docs.length)?docs.map(d=>'<p class="muted">'+esc(d.doc_type)+" — "+({pending:"⏳ aguardando conferência",verified:"✔ verificado",rejected:"❌ recusado, envie de novo"}[d.status]||d.status)+"</p>").join(""):"";
   } catch(e){}
+}
+async function enviarFotoPerfil(btn){
+  const arq=$("per-foto").files[0];
+  if(!arq){ msg("Escolha ou tire sua foto primeiro.","erro"); return; }
+  if(arq.type && !/^image\//.test(arq.type)){ msg("Envie uma foto (imagem), não outro tipo de arquivo.","erro"); return; }
+  if(arq.size > 5*1024*1024){ msg("Essa foto é muito pesada (mais de 5 MB). Tire outra foto ou escolha uma menor.","erro"); return; }
+  btn.disabled=true; btn.textContent="Enviando foto…";
+  try {
+    const ext=(arq.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+    const caminho=perfil.id+"/perfil."+ext;
+    await api("/storage/v1/object/avatars/"+caminho,{method:"POST",
+      headers:{"Content-Type":arq.type||"image/jpeg","x-upsert":"true"},body:arq});
+    const r=await api("/rest/v1/profiles?id=eq."+perfil.id,{method:"PATCH",headers:{Prefer:"return=representation"},body:{avatar_path:caminho}});
+    perfil=(r && r[0]) || Object.assign({},perfil,{avatar_path:caminho});
+    msg("✅ Foto enviada! Agora a empresa confere seu rosto na entrada.","ok");
+    await desenharAba();
+  } catch(e){
+    const t=String((e&&e.message)||e||"");
+    if(/avatar_path|avatars|bucket/i.test(t))
+      msg("A foto ainda não foi liberada no sistema. Avise a administração para ativar a foto de perfil e tente de novo depois.","erro");
+    else msg(erroSimples(e),"erro");
+    btn.disabled=false; btn.textContent="Enviar foto";
+  }
 }
 async function salvarPerfil(btn){
   btn.disabled=true;
@@ -557,7 +645,12 @@ async function telaMinhasVagas(box){
     rest("jobs","advertiser_id=eq."+perfil.id+"&select=*&order=created_at.desc"),
     rest("shifts","advertiser_id=eq."+perfil.id+"&select=*,jobs(id,title,daily_value,work_date)&order=created_at.desc")
   ]);
-  let h=cabecalho()+"<h2>📋 Minhas vagas</h2>";
+  let h=cabecalho()
+   +'<div class="card"><h2>📷 QR do trabalhador</h2>'
+   +'<p class="muted">Na chegada e na saída, escaneie o QR que o trabalhador mostrar no celular dele. A confirmação é feita na hora.</p>'
+   +'<div class="linha"><button class="verde" onclick="abrirScannerQR()">📷 Escanear QR do trabalhador</button></div>'
+   +'<div id="scanner-box"></div></div>'
+   +"<h2>📋 Minhas vagas</h2>";
   if(!vagas||!vagas.length) h+='<div class="card"><p class="muted">Você ainda não publicou vaga.</p><button class="verde largo" onclick="irAba(\'publicar\')">Publicar vaga</button></div>';
   for(const v of (vagas||[])){
     h+='<div class="card"><h3>'+esc(v.title)+'</h3><span class="tag">'+(STATUS_JOB[v.status]||v.status)+"</span>"
@@ -590,11 +683,13 @@ async function verCandidatos(jobId){
   try {
     const lista=await rpc("get_candidates",{p_job_id:jobId});
     if(!lista||!lista.length){ box.innerHTML='<p class="muted">Nenhum candidato ainda.</p>'; return; }
-    box.innerHTML=lista.map(c=>'<div class="aviso"><b>'+esc(c.full_name)+"</b> "
+    box.innerHTML=lista.map(c=>'<div class="aviso"><div style="display:flex;gap:12px;align-items:center">'
+      + fotoHTML(c.full_name, c.avatar_path, "media")
+      + '<div><b>'+esc(c.full_name)+"</b> "
       +(c.documents_verified?'<span class="selo">✔ documentos verificados</span>':"")
       +'<br><span class="muted">'+esc(areaTxt(c))+" • "+esc(c.neighborhood||"")+", "+esc(c.city||"")
       +(c.rating_count?" • ⭐ "+esc(c.rating_avg)+" ("+c.rating_count+")":" • sem avaliações ainda")
-      +"<br>"+(STATUS_APP[c.application_status]||c.application_status)+"</span>"
+      +"<br>"+(STATUS_APP[c.application_status]||c.application_status)+"</span></div></div>"
       +(c.application_status==="applied"
         ? '<div class="linha"><button class="verde" onclick="aprovarCandidato(\''+c.application_id+'\',\''+jobId+'\',\''+c.worker_id+'\',this)">✅ Aprovar</button>'
           +'<button class="vermelho" onclick="recusarCandidato(\''+c.application_id+'\',\''+jobId+'\',this)">Recusar</button></div>'
@@ -627,6 +722,199 @@ async function confirmarCheckout(id,btn){ btn.disabled=true;
   try{ await atualizarShift(id,{status:"checked_out",checkout_ok_by:perfil.id,checkout_ok_at:new Date().toISOString()});
     msg("🏁 Check-out confirmado! O trabalhador já pode solicitar o Pix.","ok"); await desenharAba();
   }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
+
+
+// ---------- QR de entrada e saída ----------
+function urlQR(shiftId, tipo){ return "https://seutrampoja.github.io/?qr=" + shiftId + "&tipo=" + tipo; }
+function mostrarMeuQR(shiftId, tipo){
+  const alvo = $("meu-qr-" + shiftId) || $("app-conteudo");
+  const link = urlQR(shiftId, tipo);
+  const img = "https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=12&data=" + encodeURIComponent(link);
+  alvo.innerHTML = '<div class="card"><h3>📱 Meu QR de ' + (tipo === "entrada" ? "entrada" : "saída") + "</h3>"
+    + '<p><b>Mostre ao contratante ou tire print para apresentar na ' + (tipo === "entrada" ? "chegada" : "saída") + ".</b></p>"
+    + '<div class="identidade">' + fotoHTML(perfil.full_name, perfil.avatar_path, "media") + "</div>"
+    + '<div class="exig"><b>🔒 Este QR é só seu. Não compartilhe: a empresa confere seu rosto com sua foto.</b></div>'
+    + (semFotoPrestador() ? '<div class="erro"><b>Você ainda não tem foto no perfil.</b> Envie sua foto no Perfil para a empresa conferir seu rosto. <button class="amarelo" onclick="irAba(\'perfil\')">Enviar foto</button></div>' : "")
+    + '<img class="qr-img" alt="QR Code de ' + tipo + '" src="' + img + '" onerror="this.style.display=\'none\'">'
+    + '<p class="muted">Se o QR não abrir, mostre este código para o contratante digitar:</p>'
+    + '<div class="qr-codigo">' + esc(shiftId) + "</div>"
+    + '<p class="muted pequeno">Tipo: <b>' + (tipo === "entrada" ? "ENTRADA" : "SAÍDA") + "</b><br>" + esc(link) + "</p>"
+    + '<div class="linha"><button class="cinza" onclick="copiar(\'' + link + '\',\'Link do QR copiado!\')">Copiar link do QR</button>'
+    + '<button class="cinza" onclick="document.getElementById(\'meu-qr-' + shiftId + '\').innerHTML=\'\'">Fechar</button></div></div>';
+  alvo.scrollIntoView({behavior:"smooth"});
+}
+function extrairQR(texto){
+  const t = String(texto || "").trim();
+  try {
+    const u = new URL(t);
+    const id = (u.searchParams.get("qr") || "").trim();
+    const tipo = (u.searchParams.get("tipo") || "").trim().toLowerCase();
+    if(/^[0-9a-fA-F-]{36}$/.test(id)) return {shiftId:id, tipo:(tipo === "saida" ? "saida" : "entrada")};
+  } catch(e){}
+  const m = t.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);
+  if(m) return {shiftId:m[0], tipo:(/saida|saída/i.test(t) ? "saida" : "entrada")};
+  return null;
+}
+function pararScannerQR(){
+  if(qrTimer){ clearInterval(qrTimer); qrTimer = null; }
+  if(qrStream){ qrStream.getTracks().forEach(t=>t.stop()); qrStream = null; }
+}
+async function abrirScannerQR(){
+  const box = $("scanner-box") || $("app-conteudo");
+  const manual = '<label>Ou cole o link / digite o código do trabalhador</label>'
+    + '<input id="qr-manual" placeholder="Cole o link do QR ou o código">'
+    + '<label>É entrada ou saída?</label><select id="qr-manual-tipo"><option value="entrada">Entrada (chegada)</option><option value="saida">Saída (término)</option></select>'
+    + '<div class="linha"><button class="verde" onclick="confirmarQRManual()">Continuar pelo código</button>'
+    + '<button class="cinza" onclick="pararScannerQR();document.getElementById(\'scanner-box\').innerHTML=\'\'">Fechar</button></div>';
+  if(!("BarcodeDetector" in window) || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+    box.innerHTML = '<div class="aviso">📷 A câmera de QR não funciona neste navegador. Sem problema: peça o link ou o código ao trabalhador e use a opção abaixo. '
+      + 'Ele também pode abrir o link do QR no seu celular.</div>' + manual;
+    box.scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  box.innerHTML = '<p class="muted">Aponte a câmera para o QR do trabalhador…</p>'
+    + '<video id="qr-video" autoplay playsinline muted></video>' + manual;
+  box.scrollIntoView({behavior:"smooth"});
+  try {
+    qrStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}, audio:false});
+    const video = $("qr-video");
+    if(!video){ pararScannerQR(); return; }
+    video.srcObject = qrStream;
+    const detector = new BarcodeDetector({formats:["qr_code"]});
+    qrTimer = setInterval(async ()=>{
+      try {
+        const codigos = await detector.detect(video);
+        if(codigos && codigos.length){
+          const achado = extrairQR(codigos[0].rawValue);
+          pararScannerQR();
+          if(achado) await abrirConfirmacaoQR(achado.shiftId, achado.tipo);
+          else msg("Esse QR não é do Trampo Já. Tente o QR da diária do trabalhador.","erro");
+        }
+      } catch(e){}
+    }, 450);
+  } catch(e){
+    pararScannerQR();
+    box.innerHTML = '<div class="aviso">📷 Não consegui abrir a câmera (talvez a permissão tenha sido negada). Use a opção abaixo com o link ou código do trabalhador.</div>' + manual;
+  }
+}
+async function confirmarQRManual(){
+  const achado = extrairQR($("qr-manual").value);
+  if(!achado){ msg("Não achei o código. Cole o link inteiro do QR ou digite o código completo.","erro"); return; }
+  pararScannerQR();
+  await abrirConfirmacaoQR(achado.shiftId, $("qr-manual-tipo").value);
+}
+async function abrirConfirmacaoQR(shiftId, tipo){
+  tipo = tipo === "saida" ? "saida" : "entrada";
+  if(!sessao || !perfil){
+    qrPendente = {shiftId:shiftId, tipo:tipo};
+    abrirLogin();
+    msg("📷 QR lido! Entre com a conta do <b>contratante</b> para confirmar a " + (tipo === "entrada" ? "entrada" : "saída") + " do trabalhador.","aviso");
+    return;
+  }
+  mostrar("tela-app"); desenharNav();
+  const box = $("app-conteudo");
+  box.innerHTML = '<div class="card"><p class="muted">Conferindo o QR…</p></div>';
+  try {
+    const lista = await rest("shifts","id=eq."+shiftId+"&select=*,jobs(id,title,daily_value,work_date,city,neighborhood)");
+    const s = lista && lista[0];
+    if(!s || (perfil.role !== "administrador" && s.advertiser_id !== perfil.id)){
+      box.innerHTML = cabecalho() + '<div class="card"><h2>🚫 Sem permissão</h2>'
+        + '<p>Este QR é de uma diária de outra empresa, ou a diária não foi encontrada. '
+        + 'Só o contratante dono da vaga pode confirmar a entrada e a saída.</p>'
+        + '<div class="linha"><button class="cinza" onclick="desenharAba()">Voltar</button></div></div>';
+      return;
+    }
+    let trabalhador = {full_name:"Trabalhador"};
+    try {
+      const r = await rpc("get_shift_worker",{p_shift_id:s.id});
+      const w = Array.isArray(r) ? r[0] : r;
+      if(w && w.full_name) trabalhador = w;
+    } catch(e){ /* RPC ainda não criada: usa o caminho antigo abaixo */ }
+    if(!trabalhador.avatar_path){
+      try {
+        const cands = await rpc("get_candidates",{p_job_id:s.job_id});
+        const c = (cands || []).find(x=>x.worker_id === s.worker_id);
+        if(c) trabalhador = Object.assign({}, c, trabalhador.full_name!=="Trabalhador" ? trabalhador : {});
+      } catch(e){}
+    }
+    const nomeTrabalhador = trabalhador.full_name || "Trabalhador";
+    const j = s.jobs || {};
+    const podeEntrada = ["scheduled","checkin_requested"].includes(s.status);
+    const podeSaida = ["checked_in","checkout_requested"].includes(s.status);
+    let aviso = "", botao = "";
+    if((tipo === "entrada" && podeEntrada) || (tipo === "saida" && podeSaida))
+      botao = '<div class="exig"><b>👀 Confira se o rosto é o da foto antes de confirmar. '
+        + 'Se não for a mesma pessoa, não confirme e relate problema.</b></div>'
+        + '<label class="conferir-rosto"><input type="checkbox" id="conferi-rosto" '
+        + 'onchange="document.getElementById(\'btn-confirmar-qr\').disabled=!this.checked">'
+        + '<span>Conferi: é a mesma pessoa da foto</span></label>'
+        + '<div class="linha"><button class="verde" id="btn-confirmar-qr" disabled onclick="confirmarQR(\''+s.id+'\',\''+tipo+'\',this)">'
+        + (tipo === "entrada" ? "✅ Confirmar entrada" : "🏁 Confirmar saída") + '</button></div>'
+        + '<div class="linha"><button class="vermelho" onclick="abrirRelato(\''+s.job_id+'\',\''+s.id+'\')">⚠️ Não é a mesma pessoa — relatar problema</button></div>';
+    else if(tipo === "entrada" && (s.status === "checked_in" || s.status === "checkout_requested"))
+      aviso = '<div class="ok">✅ A entrada deste trabalhador já foi confirmada' + (s.checkin_ok_at ? " em " + horaBR(s.checkin_ok_at) : "") + ".</div>";
+    else if(tipo === "saida" && s.status === "checked_out")
+      aviso = '<div class="ok">🏁 A saída já foi confirmada' + (s.checkout_ok_at ? " em " + horaBR(s.checkout_ok_at) : "") + ". O trabalhador já pode solicitar o Pix.</div>";
+    else if(tipo === "saida")
+      aviso = '<div class="erro">Ainda não dá para confirmar a saída: a entrada precisa ser confirmada primeiro. Status atual: ' + esc(STATUS_SHIFT[s.status] || s.status) + ".</div>";
+    else
+      aviso = '<div class="erro">Não dá para confirmar agora. Status atual: ' + esc(STATUS_SHIFT[s.status] || s.status) + ".</div>";
+    box.innerHTML = cabecalho() + '<div class="card"><h2>📷 Confirmar ' + (tipo === "entrada" ? "entrada" : "saída") + "</h2>"
+      + '<div class="identidade">' + fotoHTML(nomeTrabalhador, trabalhador.avatar_path, "grande")
+      + "<p style=\"font-size:22px;margin:10px 0 4px\"><b>" + esc(nomeTrabalhador) + "</b></p>"
+      + (trabalhador.documents_verified
+          ? '<span class="selo">✔ documentos verificados</span>'
+          : '<span class="tag">documentos ainda não verificados</span>')
+      + (areaTxt(trabalhador) ? ' <span class="tag">' + esc(areaTxt(trabalhador)) + "</span>" : "")
+      + (trabalhador.rating_count
+          ? ' <span class="tag">⭐ ' + esc(trabalhador.rating_avg) + " (" + trabalhador.rating_count + ")</span>"
+          : ' <span class="tag">sem avaliações ainda</span>')
+      + (trabalhador.avatar_path ? "" : '<div class="erro"><b>Este trabalhador ainda não enviou foto.</b> Confira o nome e o documento dele pessoalmente antes de confirmar.</div>')
+      + "</div>"
+      + "<p>Vaga: <b>" + esc(j.title || "Diária") + "</b><br>"
+      + '<span class="muted">' + dataBR(j.work_date) + " • " + moeda(j.daily_value) + " • " + esc(j.neighborhood || "") + ", " + esc(j.city || "") + "</span></p>"
+      + '<p><span class="tag">' + esc(STATUS_SHIFT[s.status] || s.status) + "</span></p>"
+      + aviso + botao
+      + '<div class="linha"><button class="cinza" onclick="desenharAba()">Voltar</button></div></div>';
+    window.scrollTo({top:0});
+  } catch(e){
+    box.innerHTML = '<div class="card"><p>' + erroSimples(e) + '</p><button class="cinza largo" onclick="desenharAba()">Voltar</button></div>';
+  }
+}
+async function confirmarQR(shiftId, tipo, btn){
+  const caixa = $("conferi-rosto");
+  if(caixa && !caixa.checked){
+    msg("Antes de confirmar, confira o rosto e marque: <b>Conferi: é a mesma pessoa da foto</b>.","erro");
+    return;
+  }
+  btn.disabled = true; btn.textContent = "Confirmando…";
+  const agora = new Date().toISOString();
+  try {
+    const lista = await rest("shifts","id=eq."+shiftId+"&select=*");
+    const s = lista && lista[0];
+    if(!s) throw new Error("Sem permissão para esta diária.");
+    let campos;
+    if(tipo === "entrada"){
+      if(!["scheduled","checkin_requested"].includes(s.status)) throw new Error("A entrada já foi confirmada ou a diária não está mais aguardando entrada.");
+      campos = {status:"checked_in", checkin_requested_at:s.checkin_requested_at || agora,
+                checkin_ok_by:perfil.id, checkin_ok_at:agora};
+    } else {
+      if(!["checked_in","checkout_requested"].includes(s.status)) throw new Error("A saída só pode ser confirmada depois da entrada confirmada.");
+      campos = {status:"checked_out", checkout_requested_at:s.checkout_requested_at || agora,
+                checkout_ok_by:perfil.id, checkout_ok_at:agora};
+    }
+    const r = await api("/rest/v1/shifts?id=eq."+shiftId,{method:"PATCH",headers:{Prefer:"return=representation"},body:campos});
+    if(!r || !r.length) throw new Error("Sem permissão para esta diária.");
+    try { history.replaceState(null,"",location.pathname); } catch(e){}
+    $("app-conteudo").innerHTML = cabecalho() + '<div class="card"><h2>' + (tipo === "entrada" ? "✅ Entrada confirmada!" : "🏁 Saída confirmada!") + "</h2>"
+      + "<p>" + (tipo === "entrada"
+          ? "Pronto: o check-in foi registrado. No fim do trabalho, escaneie o QR de saída do trabalhador."
+          : "Pronto: o check-out foi registrado e o trabalhador já pode solicitar o Pix da diária integral.") + "</p>"
+      + '<div class="linha"><button class="verde" onclick="irAba(\'' + (perfil.role === "anunciante" ? "minhas" : "admin") + '\')">Ver minhas vagas e diárias</button></div></div>';
+    msg("");
+    window.scrollTo({top:0});
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled = false; btn.textContent = tipo === "entrada" ? "✅ Confirmar entrada" : "🏁 Confirmar saída"; }
+}
 
 // ---------- Administrador ----------
 async function mapaPerfis(){
@@ -733,6 +1021,7 @@ async function resolverRelato(id, btn){ btn.disabled=true;
 (async function iniciar(){
   await renovarSePreciso();
   if(sessao && sessao.user){ try { await entrarNoApp(); return; } catch(e){} }
+  if(qrPendente){ const q=qrPendente; qrPendente=null; await abrirConfirmacaoQR(q.shiftId, q.tipo); return; }
   mostrar("tela-inicio"); carregarVagasPublicas();
 })();
 </script>

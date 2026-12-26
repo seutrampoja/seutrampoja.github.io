@@ -38,7 +38,7 @@ nav.baixo{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px 
 nav.baixo button{flex:1;background:none;color:var(--muted);border-radius:0;font-size:13px;flex-direction:column;gap:1px;padding:8px 2px;min-height:58px}
 nav.baixo button.ativo{color:var(--azul)}nav.baixo b{font-size:20px;line-height:1}
 .linha{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.linha button{flex:1}
-.oculto{display:none!important}.chat{max-height:46vh;overflow:auto;border:1px solid var(--borda);border-radius:12px;padding:10px;background:#f7faff}
+label.botao-arquivo{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:16px 14px;font-size:17px;font-weight:800;cursor:pointer;background:var(--verde);color:#fff;text-align:center;margin:12px 0 8px;min-height:56px;line-height:1.3;-webkit-tap-highlight-color:transparent}label.botao-arquivo:active{opacity:.85}input[type=file]{display:block;width:100%;min-height:52px;padding:14px;background:#f7faff;border:2px dashed #7aa7dd;color:var(--azul);font-size:15px}.oculto{display:none!important}.chat{max-height:46vh;overflow:auto;border:1px solid var(--borda);border-radius:12px;padding:10px;background:#f7faff}
 .msg{max-width:85%;padding:9px 12px;border-radius:14px;margin:6px 0;background:#fff;border:1px solid var(--borda);clear:both}
 .msg.eu{float:right;background:#dcf2e4}.msg small{display:block;color:var(--muted);margin-top:3px}
 .codigo{word-break:break-all;background:#0f1f3d;color:#fff;border-radius:12px;padding:12px;font-size:13px}
@@ -178,11 +178,11 @@ function fotoHTML(nome, path, tamanho){
 function semFotoPrestador(){
   return !!(perfil && perfil.role==="prestador" && ("avatar_path" in perfil) && !perfil.avatar_path);
 }
-function avisoSemFoto(){
+function irParaFoto(){irAba('perfil');setTimeout(()=>{const el=document.getElementById('card-minha-foto');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},150);} function avisoSemFoto(){
   if(!semFotoPrestador()) return "";
   return '<div class="erro"><b>📸 Falta sua foto!</b><br>Sua foto é sua segurança: a empresa confere seu rosto na entrada. '
     + 'Sem foto, outra pessoa pode tentar usar seu QR e você pode perder a diária.'
-    + '<div class="linha"><button class="amarelo" onclick="irAba(\'perfil\')">Enviar minha foto agora</button></div></div>';
+    + '<div class="linha"><button class="amarelo" onclick="irParaFoto()">Enviar minha foto agora</button></div></div>';
 }
 // Documentos obrigatórios do prestador (decisão do dono)
 const DOCS_OBRIGATORIOS=[
@@ -620,14 +620,14 @@ function cardSobreMim(){const texto=perfil.about_me||"";return '<div class="card
   +'<div class="linha"><button class="verde" onclick="salvarPerfil(this)">Salvar</button></div></div>'
   +(perfil.role==="prestador" ? cardSobreMim()+cardRecebimento()+cardEmergencia() : "")
   +(perfil.role==="prestador"
-    ? '<div class="card"><h3>📸 Minha foto (minha segurança)</h3>'
+    ? '<div class="card" id="card-minha-foto"><h3>📸 Minha foto (minha segurança)</h3>'
       + '<div class="identidade">'+fotoHTML(perfil.full_name, perfil.avatar_path, "grande")+'</div>'
       + '<p><b>Sua foto é sua segurança: a empresa confere seu rosto na entrada.</b> '
       + 'Use uma foto sua, de frente, com o rosto bem visível. É essa foto que aparece para a empresa quando ela escaneia seu QR.</p>'
       + (perfil.avatar_path ? '<p class="muted">Foto enviada ✔ Você pode trocar quando quiser.</p>'
                             : '<div class="erro"><b>Você ainda não enviou sua foto.</b> Sem foto, a empresa não tem como conferir se é você mesmo na entrada.</div>')
-      + '<label>'+(perfil.avatar_path ? "Trocar minha foto" : "Enviar minha foto")+'</label>'
-      + '<input type="file" accept="image/*" capture="user" id="per-foto">'
+      + '<label class="botao-arquivo" for="per-foto">📸 '+(perfil.avatar_path ? "Trocar minha foto" : "Enviar minha foto agora")+' — tocar para abrir a galeria</label><p class="muted pequeno">Toque no botão verde ou no campo abaixo para abrir a galeria ou a câmera do celular. Depois toque em Enviar foto.</p>'
+      + '<input type="file" accept="image/*" id="per-foto">'
       + '<div class="linha"><button class="verde" onclick="enviarFotoPerfil(this)">'+(perfil.avatar_path ? "Trocar foto" : "Enviar foto")+'</button></div></div>'
     : "")
   +(perfil.role==="prestador" ? '<div class="card"><h3>🪪 Documentos obrigatórios</h3>'
@@ -637,7 +637,7 @@ function cardSobreMim(){const texto=perfil.about_me||"";return '<div class="card
   +'Só a administração vê os arquivos; a empresa vê apenas o selo.</p>'
   +'<div id="meus-docs"><p class="muted">Carregando seus documentos…</p></div>'
   +'<h3 style="margin-top:16px">Outro documento (opcional)</h3>'
-  +'<label>Foto ou PDF</label><input type="file" accept="image/*,.pdf" id="doc-arquivo-outro">'
+  +'<label class="botao-arquivo" for="doc-arquivo-outro">📎 Escolher foto ou PDF — tocar para abrir a galeria</label><p class="muted pequeno">Toque no botão verde ou no campo abaixo para abrir a galeria ou a câmera do celular.</p><input type="file" accept="image/*,.pdf" id="doc-arquivo-outro">'
   +'<div class="linha"><button class="cinza" onclick="enviarDocumento(this,\'outro\')">Enviar outro documento</button></div></div>' : "")
   +'<div class="card"><h3>⚠️ Precisa de ajuda?</h3><div class="linha"><button class="cinza" onclick="abrirRelato(\'\',\'\')">Relatar problema</button></div>'
   +'<p class="muted pequeno">Suporte: seutrampojaoficial@gmail.com</p></div>';
@@ -648,13 +648,13 @@ async function carregarMeusDocs(){
   try { const docs=await rest("documents","profile_id=eq."+perfil.id+"&select=*&order=created_at.desc");
     let h=DOCS_OBRIGATORIOS.map(item=>{
       const st=statusItemDoc(docs,item);
-      const captura=item.chave==="selfie"?' capture="user"':"";
+      const captura="";
       const escolha=item.chave==="identidade"
         ? '<label>Qual documento?</label><select id="doc-tipo-identidade"><option value="rg">RG</option><option value="cnh">CNH</option></select>' : "";
       return '<div class="aviso"><b>'+esc(item.titulo)+'</b> — '+TEXTO_STATUS_DOC[st]
         +'<br><span class="muted">'+esc(item.ajuda)+'</span>'+escolha
-        +'<label>'+(st==="falta"?"Enviar foto":st==="rejected"?"Enviar de novo":"Trocar foto")+'</label>'
-        +'<input type="file" accept="image/*,.pdf"'+captura+' id="doc-arquivo-'+item.chave+'">'
+        +'<label class="botao-arquivo" for="doc-arquivo-'+item.chave+'">📎 '+(st==="falta"?"Enviar foto":st==="rejected"?"Enviar de novo":"Trocar foto")+' — tocar para abrir a galeria</label><p class="muted pequeno">Toque no botão verde ou no campo abaixo para abrir a galeria ou a câmera do celular.</p>'
+        +'<input type="file" accept="image/*,.pdf" id="doc-arquivo-'+item.chave+'">'
         +'<div class="linha"><button class="verde" onclick="enviarDocumento(this,\''+item.chave+'\')">'
         +(st==="falta"?"Enviar":st==="rejected"?"Enviar de novo":"Trocar")+'</button></div></div>';
     }).join("");

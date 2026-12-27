@@ -27,7 +27,9 @@ button:disabled{opacity:.55}.verde{background:var(--verde)}.amarelo{background:v
 label{display:block;font-weight:700;margin:12px 0 5px;font-size:15px}
 input,select,textarea{width:100%;padding:13px;border:1.5px solid #b9cbe2;border-radius:12px;font-size:16px;background:#fff;color:var(--texto)}
 textarea{min-height:84px;resize:vertical}
-.vaga{border-left:6px solid var(--verde)}.valor{font-size:24px;font-weight:900;color:var(--azul)}
+.vaga{border-left:6px solid var(--verde)}
+.prevista{border:2px dashed #f2d24b;background:#fffdf0}
+.prevista .tag{background:#fff3bf;color:#6b5200}.valor{font-size:24px;font-weight:900;color:var(--azul)}
 .selo{display:inline-block;background:#e6f6ee;color:#067647;border:1px solid #9adbb5;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700}
 .tag{display:inline-block;background:#eaf2fd;color:var(--azul);padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700;margin:2px 2px 2px 0}
 .exig{background:#fff8db;border:1px solid #f2d24b;border-radius:12px;padding:10px 12px;margin:10px 0}
@@ -36,9 +38,9 @@ textarea{min-height:84px;resize:vertical}
 .ok{background:#e6f6ee;border:1px solid #9adbb5;border-radius:12px;padding:12px;margin:12px 0}
 nav.baixo{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 nav.baixo button{flex:1;background:none;color:var(--muted);border-radius:0;font-size:13px;flex-direction:column;gap:1px;padding:8px 2px;min-height:58px}
-nav.baixo button.ativo{color:var(--azul)}nav.baixo button{position:relative}.bolinha{position:absolute;top:4px;right:calc(50% - 26px);min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#d92d20;color:#fff;font-size:12px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 0 0 2px #fff}nav.baixo b{font-size:20px;line-height:1}
+nav.baixo button.ativo{color:var(--azul)}nav.baixo b{font-size:20px;line-height:1}
 .linha{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.linha button{flex:1}
-label.botao-arquivo{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:16px 14px;font-size:17px;font-weight:800;cursor:pointer;background:var(--verde);color:#fff;text-align:center;margin:12px 0 8px;min-height:56px;line-height:1.3;-webkit-tap-highlight-color:transparent}label.botao-arquivo:active{opacity:.85}input[type=file]{display:block;width:100%;min-height:52px;padding:12px;background:#f7faff;border:2px dashed #7aa7dd;color:var(--azul);font-size:14px;line-height:1.4;white-space:normal;overflow:visible}input[type=file]::file-selector-button{font-size:14px;padding:8px 10px;margin-right:8px;border-radius:8px;border:1px solid #7aa7dd;background:#fff;color:var(--azul);font-weight:700}label.botao-arquivo{width:100%;white-space:normal;word-break:break-word}.oculto{display:none!important}.chat{max-height:46vh;overflow:auto;border:1px solid var(--borda);border-radius:12px;padding:10px;background:#f7faff}
+.oculto{display:none!important}.chat{max-height:46vh;overflow:auto;border:1px solid var(--borda);border-radius:12px;padding:10px;background:#f7faff}
 .msg{max-width:85%;padding:9px 12px;border-radius:14px;margin:6px 0;background:#fff;border:1px solid var(--borda);clear:both}
 .msg.eu{float:right;background:#dcf2e4}.msg small{display:block;color:var(--muted);margin-top:3px}
 .codigo{word-break:break-all;background:#0f1f3d;color:#fff;border-radius:12px;padding:12px;font-size:13px}
@@ -63,7 +65,9 @@ label.botao-arquivo{display:flex;align-items:center;justify-content:center;gap:6
 .notas{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
 .notas button{font-size:24px;padding:14px 0;background:#e8eef6;color:var(--azul);border:2px solid transparent}
 .notas button.sel{background:var(--amarelo);border-color:var(--azul);color:#3a2f00}
-footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 10px 22px}footer a{color:var(--azul);font-weight:700;font-size:15px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 10px 22px}
+footer a{display:inline-block;margin-top:8px;color:var(--azul);font-weight:700;font-size:15px;text-decoration:none}
+footer a:active{text-decoration:underline}
 @media(max-width:430px){.grande{grid-template-columns:1fr}}
 </style>
 </head>
@@ -88,6 +92,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 10px 22p
     <div class="linha"><button onclick="abrirDuvidas()">❓ Dúvidas — respostas rápidas</button></div>
   </div>
   <div class="card"><h2>💼 Vagas abertas</h2><div id="vagas-publicas"><p class="muted">Carregando vagas…</p></div></div>
+  <div id="previsoes-publicas"></div>
   <div class="card"><h3>Como funciona</h3>
     <p>1️⃣ A empresa publica a vaga e paga antes pelo Pix.<br>
     2️⃣ O trabalhador se candidata e a empresa aprova.<br>
@@ -133,7 +138,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 10px 22p
 </section>
 <section id="tela-auth" class="oculto"><div class="card" id="auth-card"></div></section>
 <section id="tela-app" class="oculto"><div id="app-conteudo"></div></section>
-<footer>Trampo Já • Diárias e bicos em todas as áreas ⚡<br><a href="https://www.instagram.com/seutrampojaoficial/" target="_blank" rel="noopener noreferrer">@seutrampojaoficial no Instagram</a></footer>
+<footer>Trampo Já • Diárias e bicos em todas as áreas ⚡<br><a href="https://www.instagram.com/seutrampojaoficial" target="_blank" rel="noopener">📷 @seutrampojaoficial no Instagram</a></footer>
 </main>
 <nav class="baixo" id="nav" style="display:none"></nav>
 <script>
@@ -178,11 +183,11 @@ function fotoHTML(nome, path, tamanho){
 function semFotoPrestador(){
   return !!(perfil && perfil.role==="prestador" && ("avatar_path" in perfil) && !perfil.avatar_path);
 }
-function irParaFoto(){irAba('perfil');setTimeout(()=>{const el=document.getElementById('card-minha-foto');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},150);} function avisoSemFoto(){
+function avisoSemFoto(){
   if(!semFotoPrestador()) return "";
   return '<div class="erro"><b>📸 Falta sua foto!</b><br>Sua foto é sua segurança: a empresa confere seu rosto na entrada. '
     + 'Sem foto, outra pessoa pode tentar usar seu QR e você pode perder a diária.'
-    + '<div class="linha"><button class="amarelo" onclick="irParaFoto()">Enviar minha foto agora</button></div></div>';
+    + '<div class="linha"><button class="amarelo" onclick="irAba(\'perfil\')">Enviar minha foto agora</button></div></div>';
 }
 // Documentos obrigatórios do prestador (decisão do dono)
 const DOCS_OBRIGATORIOS=[
@@ -200,12 +205,12 @@ function statusItemDoc(docs,item){
 function docsQueFaltamEnviar(docs){ return DOCS_OBRIGATORIOS.filter(i=>["falta","rejected"].includes(statusItemDoc(docs,i))); }
 function docsQueFaltamVerificar(docs){ return DOCS_OBRIGATORIOS.filter(i=>statusItemDoc(docs,i)!=="verified"); }
 const TEXTO_STATUS_DOC={falta:"❌ falta enviar",pending:"⏳ aguardando conferência",verified:"✔ verificado",rejected:"❌ recusado — envie de novo"};
-function msg(html, tipo){ $("mensagem").innerHTML = html ? '<div class="'+(tipo||"aviso")+'">'+html+"</div>" : ""; if(html) window.scrollTo({top:0,behavior:"smooth"}); } function msgPerto(btn, html, tipo){ if(!btn){ msg(html,tipo); return; } const linha=btn.closest('.linha')||btn.parentElement; let el=linha.nextElementSibling; if(!el||!el.classList.contains('msg-perto')){ el=document.createElement('div'); el.className='msg-perto'; linha.after(el); } el.innerHTML=html?'<div class="'+(tipo||'aviso')+'">'+html+'</div>':''; }
+function msg(html, tipo){ $("mensagem").innerHTML = html ? '<div class="'+(tipo||"aviso")+'">'+html+"</div>" : ""; if(html) window.scrollTo({top:0,behavior:"smooth"}); }
 function erroSimples(e){
   const t = String((e && e.message) || e || "");
   if(/Failed to fetch|NetworkError/i.test(t)) return "Sem internet ou servidor fora do ar. Confira sua conexão e tente de novo.";
   if(/Invalid login credentials/i.test(t)) return "E-mail ou senha não conferem. Confira e tente de novo.";
-  if(/already registered|already exists/i.test(t)) return "Esse e-mail já tem conta. Toque no botão “Já tenho conta”, logo abaixo de “Criar minha conta”, e entre com sua senha.";
+  if(/already registered|already exists/i.test(t)) return "Esse e-mail já tem conta. Toque em “Já tenho conta — Entrar”.";
   if(/Password should be/i.test(t)) return "A senha precisa ter pelo menos 6 caracteres.";
   if(/Limite de 8/i.test(t)) return t;
   if(/Não compartilhe/i.test(t)) return t;
@@ -244,7 +249,7 @@ function campoArea(prefixo, sel, outro){
   return '<label>Área</label><select id="'+prefixo+'-area" onchange="document.getElementById(\''+prefixo+'-outro-box\').classList.toggle(\'oculto\',this.value!==\'Outros\')">'+opcoesArea(sel)+"</select>"
   + '<div id="'+prefixo+'-outro-box" class="'+(sel==="Outros"?"":"oculto")+'"><label>Qual área?</label><input id="'+prefixo+'-area-other" value="'+esc(outro||"")+'" placeholder="Escreva a área"></div>';
 }
-function lerArea(prefixo){ const el=$(prefixo+"-area"); if(!el) return {area:null,area_other:null}; return {area:el.value, area_other:el.value==="Outros" ? $(prefixo+"-area-other").value.trim() : null}; }
+function lerArea(prefixo){ return {area:$(prefixo+"-area").value, area_other:$(prefixo+"-area").value==="Outros" ? $(prefixo+"-area-other").value.trim() : null}; }
 async function copiar(texto, rotulo){
   try { await navigator.clipboard.writeText(texto); msg("✅ "+esc(rotulo||"Copiado!"),"ok"); }
   catch(e){ prompt("Copie aqui:", texto); }
@@ -260,6 +265,59 @@ function pixCopiaCola(chave, valor, nome, cidade){
         + emv("59", (nome||"TRAMPO JA").slice(0,25)) + emv("60", (cidade||"NOVA IGUACU").slice(0,15))
         + emv("62", emv("05","***")) + "6304";
   return p + crc16(p);
+}
+// ---------- Diárias previstas (interesse, NÃO são vagas) ----------
+const PREVISOES_FIM_ANO=[
+  {area:"Garçom",titulo:"🍽️ Garçom / cumim para festas",texto:"Festas e eventos de fim de ano costumam precisar de garçom e cumim."},
+  {area:"Recepcionista",titulo:"🛎️ Recepcionista",texto:"Recepção de festas, eventos e empresas no fim de ano."},
+  {area:"Limpeza",titulo:"🧹 Limpeza pós-festa",texto:"Limpeza depois de festa e evento, geralmente no dia seguinte."},
+  {area:"Manobrista",titulo:"🚗 Manobrista",texto:"Estacionamentos e eventos com muito carro no fim de ano."},
+  {area:"Comércio / vendas",titulo:"🛍️ Comércio / caixa",texto:"Lojas com movimento forte de fim de ano costumam reforçar a equipe."}
+];
+function previsoesHTML(){
+  return '<div class="card"><h2>🎉 Diárias previstas para o fim de ano</h2>'
+  + '<div class="exig"><b>⚠️ Atenção, leia antes:</b> isto <b>não é vaga aberta</b> e <b>não é trabalho garantido</b>. '
+  + 'Ainda <b>não há empresa confirmada</b>, nem valor, nem data. São áreas que costumam chamar gente no fim de ano. '
+  + 'Cadastre seu interesse e a gente avisa quando uma vaga real abrir. Só se candidate de verdade quando a vaga aparecer em <b>💼 Vagas abertas</b>.</div>'
+  + PREVISOES_FIM_ANO.map(x=>'<div class="card prevista"><h3>'+esc(x.titulo)+'</h3>'
+      + '<span class="tag">interesse — sem empresa confirmada</span>'
+      + '<p>'+esc(x.texto)+'</p>'
+      + '<button class="amarelo largo" onclick="interessePrevisto(\''+esc(x.area)+'\',\''+esc(x.titulo)+'\')">🙋 Tenho interesse — avisa quando abrir</button></div>').join("")
+  + '<p class="muted pequeno">Cadastro de interesse é grátis e não pede documento agora. Documento só quando você for se candidatar a uma vaga real.</p></div>';
+}
+async function registrarInteressePendente(){
+  if(!perfil || perfil.role!=="prestador") return false;
+  let dados=null;
+  try { dados=JSON.parse(localStorage.getItem("tj_interesse_fim_ano")||"null"); } catch(e){}
+  if(!dados || !dados.area) return false;
+  const chave="tj_interesse_enviado_"+perfil.id+"_"+dados.area;
+  if(localStorage.getItem(chave)){ localStorage.removeItem("tj_interesse_fim_ano"); return true; }
+  try {
+    await api("/rest/v1/support_tickets",{method:"POST",body:{
+      profile_id:perfil.id,
+      subject:"Interesse fim de ano - "+dados.area,
+      body:"Prestador cadastrou interesse em diária prevista de fim de ano (ainda sem empresa confirmada, não é vaga garantida)."
+        +"\nÁrea de interesse: "+dados.area
+        +"\nChamada: "+(dados.rotulo||dados.area)
+        +"\nNome: "+(perfil.full_name||"(não informado)")
+        +"\nBairro/cidade: "+(perfil.neighborhood||"")+", "+(perfil.city||"")
+        +"\nAvisar quando uma vaga real dessa área abrir.",
+      status:"open"}});
+    localStorage.setItem(chave,"1");
+    localStorage.removeItem("tj_interesse_fim_ano");
+    return true;
+  } catch(e){ return false; }
+}
+async function interessePrevisto(area, rotulo){
+  try { localStorage.setItem("tj_interesse_fim_ano",JSON.stringify({area:area,rotulo:rotulo,quando:new Date().toISOString()})); } catch(e){}
+  if(perfil && perfil.role==="prestador"){
+    const ok=await registrarInteressePendente();
+    msg(ok
+      ? "✅ <b>Interesse registrado!</b> Quando uma vaga real de <b>"+esc(area)+"</b> abrir, a administração sabe que você quer ser avisado. Lembrando: ainda não há empresa confirmada, não é vaga garantida."
+      : "Seu interesse ficou guardado neste aparelho, mas não consegui enviar agora. Confira a internet e toque de novo daqui a pouco.","ok");
+    return;
+  }
+  abrirCadastro("prestador", area, rotulo);
 }
 // ---------- Vagas públicas ----------
 function cartaoVaga(v, logado){
@@ -282,22 +340,23 @@ async function carregarVagasPublicas(){
   try {
     const vagas = await rpc("get_public_jobs");
     box.innerHTML = vagas && vagas.length ? vagas.map(v=>cartaoVaga(v,false)).join("")
-      : '<p class="muted">Nenhuma vaga aberta agora. Volte daqui a pouco — vaga nova entra todo dia. ⚡</p>';
+      : '<p class="muted">Nenhuma vaga real aberta agora. Volte daqui a pouco — vaga nova entra todo dia. ⚡<br>Logo abaixo você pode cadastrar interesse nas diárias previstas de fim de ano, mas atenção: previsão não é vaga garantida.</p>';
   } catch(e){ box.innerHTML = '<p class="muted">Não consegui carregar as vagas agora. Toque para tentar de novo.</p><button class="cinza largo" onclick="carregarVagasPublicas()">Tentar de novo</button>'; }
 }
 // ---------- Cadastro / login ----------
-function abrirCadastro(papel){
+function abrirCadastro(papel, areaPre, rotuloInteresse){
   msg(""); mostrar("tela-auth");
   $("auth-card").innerHTML = "<h2>"+(papel==="anunciante"?"🏢 Conta do contratante":"🙋 Conta do prestador")+"</h2>"
   + '<p class="muted">Grátis. Seu WhatsApp fica escondido — o outro lado nunca vê.</p>'
-  + (papel==="prestador" ? '<div class="aviso">📸 <b>Logo após o cadastro, envie sua foto e seus documentos.</b> Sua foto é sua segurança: a empresa confere seu rosto na entrada.<br><b>Documentos obrigatórios para se candidatar:</b> 1) RG ou CNH, 2) selfie, 3) comprovante de residência. Você envia no Perfil; só a administração vê os arquivos.</div>' : "")
-  + '<label>'+(papel==="anunciante"?"Nome / empresa":"Seu nome completo")+'</label><input id="cad-nome" autocomplete="name" placeholder="'+(papel==="anunciante"?"Digite seu nome ou o nome da empresa":"Digite seu nome completo")+'">'
-  + '<label>E-mail</label><input id="cad-email" type="email" autocomplete="email">'
-  + '<label>Crie uma senha (mínimo 6)</label><input id="cad-senha" type="password" autocomplete="new-password">'
-  + '<label>WhatsApp (só números, com DDD)</label><input id="cad-whats" inputmode="tel" placeholder="21999998888">'
+  + (papel==="prestador" && rotuloInteresse ? '<div class="exig"><b>🎉 Você está cadastrando interesse em: '+esc(rotuloInteresse)+'.</b><br>Isso ainda <b>não é vaga aberta nem trabalho garantido</b> — não há empresa confirmada. Crie sua conta grátis e a gente avisa quando uma vaga real abrir.</div>' : "")
+  + (papel==="prestador" ? '<div class="aviso"><b>Passo 1 — agora, rapidinho:</b> nome, área, cidade, bairro e, logo depois, sua foto no Perfil.<br><b>Sem documento agora.</b> RG/CNH, selfie e comprovante de residência só depois, no <b>passo 2</b>, quando você for se candidatar a uma vaga real. Só a administração vê os documentos.</div>' : "")
+  + '<label>Seu nome completo</label><input id="cad-nome" autocomplete="name">'
+  + campoArea("cad", areaPre || (papel==="anunciante"?"Comércio / vendas":"Garçom"), "")
   + '<label>Cidade</label><input id="cad-cidade" placeholder="Digite sua cidade">'
   + '<label>Bairro</label><input id="cad-bairro">'
-  + (papel==="prestador" ? campoArea("cad","Garçom","") : "")
+  + '<label>E-mail</label><input id="cad-email" type="email" autocomplete="email">'
+  + '<label>Crie uma senha (mínimo 6)</label><input id="cad-senha" type="password" autocomplete="new-password">'
+  + '<label>WhatsApp (só números, com DDD)</label><input id="cad-whats" inputmode="tel" placeholder="21999998888">' 
   + '<div class="linha"><button class="verde" onclick="cadastrar(\''+papel+'\',this)">Criar minha conta</button></div>'
   + '<div class="linha"><button class="cinza" onclick="abrirLogin()">Já tenho conta</button><button class="cinza" onclick="voltarInicio()">Voltar</button></div>';
 }
@@ -340,7 +399,7 @@ async function esqueciSenha(){
 }
 async function sair(){
   try { await api("/auth/v1/logout",{method:"POST"}); } catch(e){}
-  salvarSessao(null); perfil=null; bolinhas={}; if(bolinhasTimer){ clearInterval(bolinhasTimer); bolinhasTimer=null; } voltarInicio(); msg("Você saiu. Até logo! 👋","ok");
+  salvarSessao(null); perfil=null; voltarInicio(); msg("Você saiu. Até logo! 👋","ok");
 }
 function voltarInicio(){ mostrar("tela-inicio"); carregarVagasPublicas(); }
 async function carregarPerfil(){
@@ -362,24 +421,25 @@ async function entrarNoApp(){
   if(!sessao){ voltarInicio(); return; }
   try { await carregarPerfil(); } catch(e){ msg(erroSimples(e),"erro"); }
   if(!perfil){ msg("Sua conta existe, mas o perfil ainda não foi criado. Saia e entre de novo em 1 minuto.","erro"); voltarInicio(); return; }
+  await registrarInteressePendente();
   aba = perfil.role==="anunciante" ? "publicar" : (perfil.role==="administrador" ? "admin" : "vagas");
   if(semFotoPrestador() && !qrPendente) aba = "perfil";
   if(location.hash === "#duvidas" && !qrPendente) aba = "duvidas";
-  mostrar("tela-app"); desenharNav(); await desenharAba(); window.scrollTo({top:0}); atualizarBolinhas();
+  mostrar("tela-app"); desenharNav(); await desenharAba();
   if(qrPendente){ const q=qrPendente; qrPendente=null; await abrirConfirmacaoQR(q.shiftId, q.tipo); }
 }
-let bolinhas={}, bolinhasTimer=null, bolinhasRodando=false; function bolinhaHTML(chave){ const n=bolinhas[chave]||0; return n>0?'<span class="bolinha">'+(n>99?'99+':n)+'</span>':''; } function lsGet(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v===null?d:v; }catch(e){ return d; } } function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } async function atualizarBolinhas(){ if(!perfil||bolinhasRodando) return; if(!bolinhasTimer) bolinhasTimer=setInterval(()=>{ if(!document.hidden) atualizarBolinhas(); },60000); bolinhasRodando=true; try{ const novo={}, tarefas=[]; tarefas.push((async()=>{ try{ const visto=lsGet('tj_chat_visto_'+perfil.id,'1970-01-01T00:00:00.000Z'); const msgs=await rest('chat_messages','select=id&sender_id=neq.'+perfil.id+'&created_at=gt.'+encodeURIComponent(visto)+'&limit=100'); novo.minhas=(novo.minhas||0)+((msgs&&msgs.length)||0); }catch(e){} })()); if(perfil.role==='prestador') tarefas.push((async()=>{ try{ const vagas=await rpc('get_public_jobs'); const ids=(vagas||[]).map(v=>v.id).filter(Boolean); if(aba==='vagas'){ lsSet('tj_vagas_vistas_'+perfil.id,ids.slice(0,200)); novo.vagas=0; } else { const vistas=lsGet('tj_vagas_vistas_'+perfil.id,[]); novo.vagas=ids.filter(id=>!vistas.includes(id)).length; } }catch(e){} })()); if(perfil.role==='anunciante') tarefas.push((async()=>{ try{ const minhas=await rest('jobs','select=id&advertiser_id=eq.'+perfil.id); const ids=(minhas||[]).map(v=>v.id).filter(Boolean); let appIds=[]; if(ids.length){ const apps=await rest('applications','select=id&job_id=in.('+ids.join(',')+')&limit=200'); appIds=(apps||[]).map(a=>a.id).filter(Boolean); } if(aba==='minhas'){ lsSet('tj_candidaturas_vistas_'+perfil.id,appIds.slice(0,200)); } else { const vistas=lsGet('tj_candidaturas_vistas_'+perfil.id,[]); novo.minhas=(novo.minhas||0)+appIds.filter(id=>!vistas.includes(id)).length; } }catch(e){} })()); if(perfil.role==='administrador') tarefas.push((async()=>{ try{ const r=await Promise.allSettled([rest('job_payments','select=id&status=eq.pending&limit=100'),rest('payouts','select=id&status=eq.requested&limit=100')]); novo.admin=r.reduce((s,x)=>s+(x.status==='fulfilled'&&x.value?x.value.length:0),0); }catch(e){} })()); await Promise.all(tarefas); bolinhas=novo; if(perfil) desenharNav(); }catch(e){} bolinhasRodando=false; } function desenharNav(){
+function desenharNav(){
   const lista = ABAS[perfil.role] || ABAS.prestador;
-  $("nav").innerHTML = lista.map(a=>'<button class="'+(aba===a[0]?"ativo":"")+'" onclick="irAba(\''+a[0]+'\')"><b>'+a[1]+"</b>"+a[2]+bolinhaHTML(a[0])+"</button>").join("")
+  $("nav").innerHTML = lista.map(a=>'<button class="'+(aba===a[0]?"ativo":"")+'" onclick="irAba(\''+a[0]+'\')"><b>'+a[1]+"</b>"+a[2]+"</button>").join("")
     + '<button onclick="sair()"><b>🚪</b>Sair</button>';
 }
 async function irAba(a){
   aba=a; msg("");
   try { history.replaceState(null,"", a === "duvidas" ? "#duvidas" : location.pathname + location.search); } catch(e){}
-  desenharNav(); await desenharAba(); window.scrollTo({top:0}); atualizarBolinhas();
+  desenharNav(); await desenharAba();
 }
 async function desenharAba(){
-  const y=window.scrollY; const box=$("app-conteudo"); box.innerHTML='<div class="card"><p class="muted">Carregando…</p></div>';
+  const box=$("app-conteudo"); box.innerHTML='<div class="card"><p class="muted">Carregando…</p></div>';
   try {
     if(aba==="vagas") await telaVagas(box);
     else if(aba==="minhas") await (perfil.role==="anunciante" ? telaMinhasVagas(box) : telaMinhasCandidaturas(box));
@@ -387,7 +447,7 @@ async function desenharAba(){
     else if(aba==="admin") await telaAdmin(box);
     else if(aba==="perfil") telaPerfil(box);
     else if(aba==="duvidas") telaDuvidas(box);
-  } catch(e){ box.innerHTML='<div class="card"><p>'+erroSimples(e)+'</p><button class="cinza largo" onclick="desenharAba()">Tentar de novo</button></div>'; } if(y>0) window.scrollTo({top:y});
+  } catch(e){ box.innerHTML='<div class="card"><p>'+erroSimples(e)+'</p><button class="cinza largo" onclick="desenharAba()">Tentar de novo</button></div>'; }
 }
 function cabecalho(){
   const papel={prestador:"Prestador",anunciante:"Contratante",administrador:"Administrador"}[perfil.role]||perfil.role;
@@ -402,7 +462,8 @@ async function telaVagas(box){
   const vagas = await rpc("get_public_jobs");
   box.innerHTML = cabecalho() + "<h2>💼 Vagas abertas</h2>"
     + (vagas && vagas.length ? vagas.map(v=>cartaoVaga(v,true)).join("")
-       : '<div class="card"><p class="muted">Nenhuma vaga aberta agora. Volte daqui a pouco. ⚡</p></div>');
+       : '<div class="card"><p class="muted">Nenhuma vaga real aberta agora. Volte daqui a pouco. ⚡</p></div>')
+    + previsoesHTML();
 }
 async function candidatar(jobId, btn){
   btn.disabled=true; btn.textContent="Conferindo documentos…";
@@ -441,7 +502,7 @@ async function telaMinhasCandidaturas(box){
     h += '<div class="card"><h3>'+esc(j.title||"Vaga")+"</h3>"
       + '<span class="tag">'+(STATUS_APP[a.status]||a.status)+"</span>"
       + '<p class="muted">'+moeda(j.daily_value)+" • "+dataBR(j.work_date)+" • "+esc(j.neighborhood||"")+", "+esc(j.city||"")+"</p>";
-    if(a.status==="approved" && j.id) h += '<div class="linha"><button class="cinza" onclick="verEndereco(\''+j.id+'\')">📍 Ver endereço exato</button></div><div id="end-'+j.id+'"></div>';
+    if(a.status==="approved" && j.id) h += '<div class="linha"><button class="cinza" onclick="verEndereco(\''+j.id+'\')">📍 Ver local e endereço</button></div><div id="end-'+j.id+'"></div>';
     if(s) h += blocoDiariaPrestador(s, a, payoutPorShift[s.id]);
     h += '<div class="linha"><button class="cinza" onclick="abrirChat(\''+a.id+'\')">💬 Conversar com a empresa</button>'
       + '<button class="cinza" onclick="abrirRelato(\''+(j.id||"")+'\',\''+(s?s.id:"")+'\')">⚠️ Relatar problema</button></div>'
@@ -450,8 +511,13 @@ async function telaMinhasCandidaturas(box){
   box.innerHTML=h;
 }
 async function verEndereco(jobId){
-  try { const end = await rpc("get_job_exact_address",{p_job_id:jobId});
-    $("end-"+jobId).innerHTML='<div class="ok">📍 <b>Endereço:</b> '+esc(end||"A empresa não informou o endereço exato. Pergunte no chat.")+"</div>";
+  try { const r = await rpc("get_job_approved_details",{p_job_id:jobId});
+    const d=(r&&r[0])||{};
+    $("end-"+jobId).innerHTML='<div class="ok">🏢 <b>Estabelecimento:</b> '+esc(d.establishment||"—")
+      +'<br>👤 <b>Contratante:</b> '+esc(d.contractor_name||"—")
+      +'<br>📍 <b>Endereço:</b> '+esc(d.exact_address||"Não informado. Pergunte no chat.")
+      +(d.contact_person?'<br>🙋 <b>Quem procurar:</b> '+esc(d.contact_person):"")
+      +'<br><span class="muted">Qualquer dúvida, fale pelo chat do aplicativo.</span></div>';
   } catch(e){ msg(erroSimples(e),"erro"); }
 }
 function blocoDiariaPrestador(s, a, payout){
@@ -474,10 +540,10 @@ function blocoDiariaPrestador(s, a, payout){
     h+='<div class="linha"><button class="verde" onclick="pedirCheckout(\''+s.id+'\',this)">🏁 Terminei — pedir check-out</button></div>';
   if(s.status==="checked_out"){
     if(payout) h+='<div class="ok">💸 Pix solicitado: <b>'+moeda(payout.amount)+"</b> para <b>"+esc(payout.pix_key_snapshot)+"</b><br>"
-      +(payout.status==="paid"?"✅ <b>Pago</b> em "+horaBR(payout.paid_at):"⏳ Aguardando pagamento da administração. Pix cai em até 2 horas.")+"</div>"
+      +(payout.status==="paid"?"✅ <b>Pago</b> em "+horaBR(payout.paid_at):"⏳ <b>Pix em andamento.</b> O Pix cai em <b>até 2 horas</b> após a solicitação.")+"</div>"
       + '<div class="linha"><button class="amarelo" onclick="abrirAvaliacao(\''+s.id+'\',\''+s.advertiser_id+'\',\'a empresa\',\''+a.id+'\')">⭐ Avaliar a empresa</button></div>';
-    else h+='<div class="linha"><button class="verde" onclick="solicitarPix(\''+s.id+'\','+Number((s.jobs||{}).daily_value||0)+',this)">💸 Solicitar meu Pix — Pix cai em até 2 horas ('+moeda((s.jobs||{}).daily_value)+")</button></div>"
-      + '<p class="muted pequeno">A diária é integral, sem desconto. Confira seu Pix principal no Perfil, na área 🏦 Recebimento. Pix cai em até 2 horas.</p>';
+    else h+='<div class="linha"><button class="verde" onclick="solicitarPix(\''+s.id+'\','+Number((s.jobs||{}).daily_value||0)+',this)">💸 Solicitar meu Pix ('+moeda((s.jobs||{}).daily_value)+")</button></div>"
+      + '<p class="muted pequeno">A diária é integral, sem desconto. <b>O Pix cai em até 2 horas após a solicitação.</b> Confira seu Pix principal no Perfil, na área 🏦 Recebimento.</p>';
   }
   return h;
 }
@@ -503,7 +569,7 @@ async function pedirCheckin(id,btn){ btn.disabled=true;
   }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 async function pedirCheckout(id,btn){ btn.disabled=true;
   try{ await atualizarShift(id,{status:"checkout_requested",checkout_requested_at:new Date().toISOString()});
-    msg("⏳ Check-out pedido! Quando a empresa der OK, o Pix libera. Pix cai em até 2 horas.","ok"); await desenharAba();
+    msg("🏁 Check-out pedido! Quando a empresa confirmar o término, solicite o Pix — ele cai em até 2 horas após a solicitação.","ok"); await desenharAba();
   }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 async function solicitarPix(shiftId, valor, btn){
   if(!perfil.pix_key){ msg("Cadastre seu Pix principal no <b>Perfil</b>, na área 🏦 Recebimento, primeiro, depois volte aqui.","erro"); irAba("perfil"); return; }
@@ -511,14 +577,14 @@ async function solicitarPix(shiftId, valor, btn){
   try {
     await api("/rest/v1/payouts",{method:"POST",headers:{Prefer:"return=representation"},
       body:{shift_id:shiftId, worker_id:perfil.id, amount:valor, pix_key_snapshot:perfil.pix_key}});
-    msg("✅ Pix solicitado! Pix cai em até 2 horas. A administração vai pagar "+moeda(valor)+" para <b>"+esc(perfil.pix_key)+"</b>.","ok");
+    msg("✅ Pix solicitado! <b>Pix em andamento:</b> cai em <b>até 2 horas</b> na chave <b>"+esc(perfil.pix_key)+"</b>.","ok");
     await desenharAba();
   } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; }
 }
 
 // ---------- Chat, relato, avaliação, perfil ----------
 async function abrirChat(appId){
-  chatAtual=appId; if(perfil) lsSet('tj_chat_visto_'+perfil.id,new Date().toISOString()); atualizarBolinhas();
+  chatAtual=appId;
   const alvo=$("extra-"+appId) || $("app-conteudo");
   alvo.innerHTML='<div class="card"><h3>💬 Conversa</h3><p class="muted pequeno">Sem telefone, link ou chave Pix aqui — é para sua segurança.</p>'
     +'<div class="chat" id="chat-box">Carregando…</div>'
@@ -610,34 +676,40 @@ function cardEmergencia(){
   }
   return h+'<div class="linha"><button class="verde" onclick="salvarPerfil(this)">Salvar contatos</button></div></div>';
 }
-function cardSobreMim(){const texto=perfil.about_me||"";return '<div class="card"><h3>🙋 Sobre mim</h3>'+'<p class="muted">Conte um pouco de você para a empresa conhecer seu trabalho: sua experiência, seu bairro e quando você pode trabalhar.</p>'+'<label>Sobre mim (até 500 letras)</label>'+'<textarea id="per-sobre" maxlength="500" oninput="document.getElementById(\'per-sobre-conta\').textContent=this.value.length+\' de 500 letras\'" placeholder="Ex.: Tenho 3 anos de experiência como garçom em eventos e restaurantes. Moro no Centro de Nova Iguaçu e posso trabalhar fins de semana e feriados. Sou pontual e gosto de atender bem.">'+esc(texto)+'</textarea>'+'<p class="muted pequeno"><span id="per-sobre-conta">'+texto.length+' de 500 letras</span></p>'+'<div class="exig"><b>⚠️ Não coloque telefone, documento nem Pix aqui.</b> Seus contatos e seu Pix ficam escondidos no app, para sua segurança.</div>'+'<div class="linha"><button class="verde" onclick="salvarSobreMim(this)">Salvar Sobre mim</button></div></div>';} async function salvarSobreMim(btn){const texto=document.getElementById("per-sobre").value.trim().slice(0,500);btn.disabled=true;btn.textContent="Salvando…";try{const r=await api("/rest/v1/profiles?id=eq."+perfil.id,{method:"PATCH",headers:{Prefer:"return=representation"},body:{about_me:texto||null}});perfil=(r&&r[0])||Object.assign({},perfil,{about_me:texto||null});btn.disabled=false;btn.textContent="Salvar Sobre mim";msgPerto(btn,"✅ Sobre mim salvo!","ok");}catch(e){const t=String((e&&e.message)||e||"");if(/about_me|column/i.test(t))msgPerto(btn,"O Sobre mim ainda não foi liberado no sistema. Avise a administração para ativar e tente de novo.","erro");else msgPerto(btn,erroSimples(e),"erro");btn.disabled=false;btn.textContent="Salvar Sobre mim";}} function telaPerfil(box){
+function cardSobreMim(){
+  return '<div class="card"><h3>🙋 Sobre mim</h3>'
+  +'<p class="muted">Conte quem você é para a empresa te escolher: sua experiência, suas áreas, seu bairro e quando você pode trabalhar. <b>Não coloque telefone, documento nem Pix aqui.</b></p>'
+  +'<label>Sobre mim (até 500 letras)</label><textarea id="per-sobre" maxlength="500" rows="4" placeholder="Ex.: Sou garçom há 5 anos, moro em Nova Iguaçu, trabalho fim de semana e feriado. Também faço cumim e limpeza.">'+esc(perfil.about_me||"")+'</textarea>'
+  +'<div class="linha"><button class="verde" onclick="salvarPerfil(this)">Salvar Sobre mim</button></div></div>';
+}
+function telaPerfil(box){
   box.innerHTML=cabecalho()+'<div class="card"><h2>👤 Meu perfil</h2>'
-  +'<label>'+(perfil.role==="anunciante"?"Nome / empresa":"Nome completo")+'</label><input id="per-nome" value="'+esc(perfil.full_name||"")+'" placeholder="'+(perfil.role==="anunciante"?"Digite seu nome ou o nome da empresa":"Digite seu nome completo")+'">'+(perfil.role==="anunciante"?'<label>E-mail da conta</label><input id="per-email" type="email" readonly value="'+esc((sessao&&sessao.user&&sessao.user.email)||perfil.email||"")+'"><p class="muted pequeno">Este é o e-mail de entrada da sua conta.</p>':"")
+  +'<label>Nome completo</label><input id="per-nome" value="'+esc(perfil.full_name||"")+'">'
   +'<label>WhatsApp (escondido do outro lado)</label><input id="per-whats" inputmode="tel" value="'+esc(perfil.whatsapp||"")+'">'
-  +'<label>Cidade</label><input id="per-cidade" value="'+esc(perfil.city||"")+'" placeholder="Digite sua cidade">'
-  +'<label>Bairro</label><input id="per-bairro" value="'+esc(perfil.neighborhood||"")+'" placeholder="Digite seu bairro">'
-  +(perfil.role==="prestador"?campoArea("per",perfil.area||"Garçom",perfil.area_other):"")
+  +'<label>Cidade</label><input id="per-cidade" value="'+esc(perfil.city||"")+'">'
+  +'<label>Bairro</label><input id="per-bairro" value="'+esc(perfil.neighborhood||"")+'">'
+  +campoArea("per", perfil.area||"Garçom", perfil.area_other)
   +'<div class="linha"><button class="verde" onclick="salvarPerfil(this)">Salvar</button></div></div>'
   +(perfil.role==="prestador" ? cardSobreMim()+cardRecebimento()+cardEmergencia() : "")
   +(perfil.role==="prestador"
-    ? '<div class="card" id="card-minha-foto"><h3>📸 Minha foto (minha segurança)</h3>'
+    ? '<div class="card"><h3>📸 Minha foto (minha segurança)</h3>'
       + '<div class="identidade">'+fotoHTML(perfil.full_name, perfil.avatar_path, "grande")+'</div>'
       + '<p><b>Sua foto é sua segurança: a empresa confere seu rosto na entrada.</b> '
       + 'Use uma foto sua, de frente, com o rosto bem visível. É essa foto que aparece para a empresa quando ela escaneia seu QR.</p>'
       + (perfil.avatar_path ? '<p class="muted">Foto enviada ✔ Você pode trocar quando quiser.</p>'
                             : '<div class="erro"><b>Você ainda não enviou sua foto.</b> Sem foto, a empresa não tem como conferir se é você mesmo na entrada.</div>')
-      + '<label class="botao-arquivo" for="per-foto">📸 '+(perfil.avatar_path ? "Trocar minha foto" : "Enviar minha foto agora")+' — tocar para abrir a galeria</label><p class="muted pequeno">Toque no botão verde ou no campo abaixo para abrir a galeria ou a câmera do celular. Depois toque em Enviar foto.</p>'
-      + '<input type="file" accept="image/*" id="per-foto">'
+      + '<label>'+(perfil.avatar_path ? "Trocar minha foto" : "Enviar minha foto")+'</label>'
+      + '<input type="file" accept="image/*" capture="user" id="per-foto">'
       + '<div class="linha"><button class="verde" onclick="enviarFotoPerfil(this)">'+(perfil.avatar_path ? "Trocar foto" : "Enviar foto")+'</button></div></div>'
     : "")
-  +(perfil.role==="prestador" ? '<div class="card"><h3>🪪 Documentos obrigatórios</h3>'
+  +(perfil.role==="prestador" ? '<div class="card"><h3>🪪 Passo 2 — Documentos para se candidatar</h3>'
   +(perfil.documents_verified?'<p><span class="selo">✔ documentos verificados</span></p>':"")
-  +'<p class="muted">Para se candidatar, envie os <b>3 documentos obrigatórios</b> abaixo: <b>1) RG ou CNH, 2) selfie, 3) comprovante de residência</b>. '
+  +'<p class="muted"><b>Seu cadastro já está feito sem documento.</b> Estes documentos são só para o passo 2: se candidatar a uma vaga real. Envie os <b>3</b> abaixo: <b>1) RG ou CNH, 2) selfie, 3) comprovante de residência</b>. '
   +'Você não precisa esperar a conferência para se candidatar — enviou os 3, já pode. O selo <b>“documentos verificados”</b> só aparece quando os 3 forem conferidos e aprovados. <b>Prazo de aprovação dos documentos: até 48 horas.</b> '
   +'Só a administração vê os arquivos; a empresa vê apenas o selo.</p>'
   +'<div id="meus-docs"><p class="muted">Carregando seus documentos…</p></div>'
   +'<h3 style="margin-top:16px">Outro documento (opcional)</h3>'
-  +'<label class="botao-arquivo" for="doc-arquivo-outro">📎 Escolher documento (foto ou PDF) — tocar para abrir a galeria</label><p class="muted pequeno">Toque no botão verde ou no campo abaixo para abrir a galeria ou a câmera do celular.</p><input type="file" accept="image/*,.pdf" id="doc-arquivo-outro">'
+  +'<label>Foto ou PDF</label><input type="file" accept="image/*,.pdf" id="doc-arquivo-outro">'
   +'<div class="linha"><button class="cinza" onclick="enviarDocumento(this,\'outro\')">Enviar outro documento</button></div></div>' : "")
   +'<div class="card"><h3>⚠️ Precisa de ajuda?</h3><div class="linha"><button class="cinza" onclick="abrirRelato(\'\',\'\')">Relatar problema</button></div>'
   +'<p class="muted pequeno">Suporte: seutrampojaoficial@gmail.com</p></div>';
@@ -648,13 +720,13 @@ async function carregarMeusDocs(){
   try { const docs=await rest("documents","profile_id=eq."+perfil.id+"&select=*&order=created_at.desc");
     let h=DOCS_OBRIGATORIOS.map(item=>{
       const st=statusItemDoc(docs,item);
-      const captura="";
+      const captura=item.chave==="selfie"?' capture="user"':"";
       const escolha=item.chave==="identidade"
         ? '<label>Qual documento?</label><select id="doc-tipo-identidade"><option value="rg">RG</option><option value="cnh">CNH</option></select>' : "";
       return '<div class="aviso"><b>'+esc(item.titulo)+'</b> — '+TEXTO_STATUS_DOC[st]
         +'<br><span class="muted">'+esc(item.ajuda)+'</span>'+escolha
-        +'<label class="botao-arquivo" for="doc-arquivo-'+item.chave+'">📎 '+(st==="falta"?"Enviar documento":st==="rejected"?"Enviar documento de novo":"Trocar documento")+' — tocar para abrir a galeria</label><p class="muted pequeno">Toque no botão verde ou no campo abaixo para abrir a galeria ou a câmera do celular.</p>'
-        +'<input type="file" accept="image/*,.pdf" id="doc-arquivo-'+item.chave+'">'
+        +'<label>'+(st==="falta"?"Enviar foto":st==="rejected"?"Enviar de novo":"Trocar foto")+'</label>'
+        +'<input type="file" accept="image/*,.pdf"'+captura+' id="doc-arquivo-'+item.chave+'">'
         +'<div class="linha"><button class="verde" onclick="enviarDocumento(this,\''+item.chave+'\')">'
         +(st==="falta"?"Enviar":st==="rejected"?"Enviar de novo":"Trocar")+'</button></div></div>';
     }).join("");
@@ -663,7 +735,7 @@ async function carregarMeusDocs(){
       +outros.map(d=>({pending:"⏳ aguardando conferência",verified:"✔ verificado",rejected:"❌ recusado"}[d.status]||d.status)).join(", ")+"</p>";
     const faltam=docsQueFaltamEnviar(docs);
     h+= faltam.length
-      ? '<div class="erro"><b>Falta enviar: '+faltam.map(i=>esc(i.titulo.replace(/^\d+\) /,""))).join(", ")+'.</b> Sem os 3 enviados, você ainda não consegue se candidatar.</div>'
+      ? '<div class="aviso"><b>Falta enviar: '+faltam.map(i=>esc(i.titulo.replace(/^\d+\) /,""))).join(", ")+'.</b> Seu cadastro continua valendo e você pode ver as vagas e cadastrar interesse. Só a candidatura a vaga real espera os 3 documentos enviados.</div>'
       : '<div class="ok">✅ <b>Os 3 documentos obrigatórios foram enviados.</b> Você já pode se candidatar, mesmo enquanto a administração confere.</div>';
     box.innerHTML=h;
   } catch(e){ box.innerHTML='<p class="muted">Não consegui carregar seus documentos agora. Recarregue a página.</p>'; }
@@ -699,7 +771,7 @@ async function salvarPerfil(btn){
     let extras=null;
     if(perfil.role==="prestador"){
       campos.pix_key=$("per-pix").value.trim()||null;
-      extras={bank_name:$("per-banco").value.trim()||null,
+      extras={about_me:($("per-sobre")?($("per-sobre").value.trim().slice(0,500)||null):null),bank_name:$("per-banco").value.trim()||null,
         bank_agency:$("per-agencia").value.trim()||null,
         bank_account:$("per-conta").value.trim()||null,
         bank_account_type:$("per-tipo-conta").value||null};
@@ -707,7 +779,7 @@ async function salvarPerfil(btn){
         const nome=$("per-emerg"+i+"-nome").value.trim();
         const fone=$("per-emerg"+i+"-fone").value.trim();
         if(fone && fone.replace(/\D/g,"").length<10){
-          msgPerto(btn,"O telefone do contato de emergência "+i+" parece incompleto. Confira o DDD e o número, ex.: (21) 9xxxx-xxxx.","erro");
+          msg("O telefone do contato de emergência "+i+" parece incompleto. Confira o DDD e o número, ex.: (21) 9xxxx-xxxx.","erro");
           btn.disabled=false; return;
         }
         extras["emergency_contact_"+i+"_name"]=nome||null;
@@ -716,20 +788,23 @@ async function salvarPerfil(btn){
     }
     try {
       const r=await api("/rest/v1/profiles?id=eq."+perfil.id,{method:"PATCH",headers:{Prefer:"return=representation"},body:Object.assign({},campos,extras||{})});
-      perfil=r[0]||perfil; btn.disabled=false; msgPerto(btn,"✅ Salvo!","ok");
+      perfil=r[0]||perfil; msg("✅ Perfil salvo!","ok"); desenharAba();
     } catch(e){
       const t=String((e&&e.message)||e||"");
-      if(extras && /bank_|emergency_contact|column/i.test(t)){
+      if(extras && /bank_|emergency_contact|about_me|column/i.test(t)){
         const r=await api("/rest/v1/profiles?id=eq."+perfil.id,{method:"PATCH",headers:{Prefer:"return=representation"},body:campos});
         perfil=r[0]||perfil;
-        btn.disabled=false; msgPerto(btn,"Seu perfil básico foi salvo, mas recebimento e contatos de emergência ainda não foram liberados no sistema. Avise a administração.","erro");
+        msg("Seu perfil básico foi salvo, mas a área de recebimento e contatos de emergência ainda não foi liberada no sistema. Avise a administração e tente salvar de novo depois.","erro");
+        desenharAba();
       } else throw e;
     }
-  } catch(e){ msgPerto(btn,erroSimples(e),"erro"); btn.disabled=false; } } async function enviarDocumento(btn, chave){
+  } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; }
+}
+async function enviarDocumento(btn, chave){
   chave=chave||"outro";
   const campo=$("doc-arquivo-"+chave);
   const arq=campo && campo.files[0];
-  if(!arq){ msgPerto(btn,"Escolha o arquivo do documento primeiro.","erro"); return; }
+  if(!arq){ msg("Escolha a foto do documento primeiro.","erro"); return; }
   const tipo = chave==="identidade" ? $("doc-tipo-identidade").value
              : chave==="selfie" ? "selfie"
              : chave==="residencia" ? "comprovante_residencia" : "outro";
@@ -756,10 +831,12 @@ function telaPublicar(box){
   +'<label>Dia do trabalho</label><input id="vaga-data" type="date" min="'+hoje+'">'
   +'<label>Hora de início</label><input id="vaga-inicio" type="time">'
   +'<label>Hora de término</label><input id="vaga-fim" type="time">'
-  +'<label>Cidade</label><input id="vaga-cidade" value="'+esc(perfil.city||"")+'" placeholder="Digite a cidade da vaga">'
+  +'<label>Cidade</label><input id="vaga-cidade" value="'+esc(perfil.city||"")+'">'
   +'<label>Bairro (aparece para todos)</label><input id="vaga-bairro" value="'+esc(perfil.neighborhood||"")+'">'
   +'<label>Endereço exato (só quem for aprovado vê)</label><input id="vaga-endereco">'
-  +'<label>Descrição do trabalho</label><textarea id="vaga-desc"></textarea>'
+  +'<label>Quem procurar no local (só quem for aprovado vê)</label><input id="vaga-procurar" placeholder="Ex.: procurar a Ana na recepção">'
+  +'<div class="aviso">🔒 <b>Privacidade:</b> não escreva nome da empresa, telefone nem endereço na descrição ou nas exigências. Antes da aprovação o trabalhador vê só bairro, cidade, área, valor, horário e exigências. Endereço, estabelecimento e quem procurar só após você aprovar. Toda conversa é pelo chat do aplicativo.</div>'
+  +'<label>Descrição do trabalho (sem nome da empresa, telefone ou endereço)</label><textarea id="vaga-desc"></textarea>'
   +'<label>⚠️ O que a empresa precisa / exigências</label><textarea id="vaga-exig" placeholder="Ex.: roupa preta, chegar 30 min antes, experiência com bandeja"></textarea>'
   +'<div class="aviso" id="vaga-total">Preencha o valor da diária para ver o total.</div>'
   +'<div class="linha"><button class="verde" onclick="publicarVaga(this)">Publicar e pagar</button></div>'
@@ -772,7 +849,7 @@ function atualizarTotal(){ const c=calcTotal();
     ? "Diárias: "+moeda(c.v*c.s)+" ("+c.s+" × "+moeda(c.v)+")<br>Taxa da plataforma (10%): "+moeda(c.taxa)
       +"<br>Taxa administrativa: "+moeda(c.admin)+"<br><b>Total a pagar no Pix: "+moeda(c.total)+"</b>"
     : "Preencha o valor da diária para ver o total."; }
-function telaPixPendente(jobId,total){ const codigo=pixCopiaCola(PIX_PLATAFORMA,total,"TRAMPO JA","NOVA IGUACU"); return '<div class="exig"><h3>⏳ Aguardando pagamento do Pix</h3><p>Sua vaga foi registrada, mas <b>ainda não está publicada</b>. Para publicar, pague <b>'+moeda(total)+'</b> no Pix:</p><p>Chave Pix: <b>'+PIX_PLATAFORMA+'</b></p><div class="linha"><button class="cinza" onclick="copiar(\''+PIX_PLATAFORMA+'\',\'Chave Pix copiada!\')">Copiar chave Pix</button></div><p class="muted">Ou use o código copia e cola (já vem com o valor):</p><div class="codigo">'+esc(codigo)+'</div><div class="linha"><button class="cinza" onclick="copiar(\''+codigo+'\',\'Código Pix copiado!\')">Copiar código Pix</button></div><p><b>Como pagar:</b><br>1) Abra o app do seu banco e escolha Pix.<br>2) Cole a chave ou o código e confira o valor de <b>'+moeda(total)+'</b>.<br>3) Depois de pagar, toque no botão verde abaixo.</p><div class="linha"><button class="verde" onclick="jaPagueiVaga(\''+jobId+'\',this)">✅ Já paguei — aguardando conferência</button></div><p class="muted pequeno">Só toque depois de pagar. Aí o status muda para <b>Aguardando conferência do Pix</b> e a administração confere o recebimento para abrir a vaga.</p></div>'; } async function jaPagueiVaga(jobId,btn){ btn.disabled=true; btn.textContent="Registrando…"; try{ await api("/rest/v1/jobs?id=eq."+jobId,{method:"PATCH",body:{status:"awaiting_review"}}); const box=btn.closest('.exig')||btn.parentElement; box.innerHTML='<h3>⏳ Aguardando conferência do Pix</h3><p>Pronto, aviso registrado! A administração vai conferir o pagamento e, caindo o Pix, sua vaga abre para os trabalhadores.</p><div class="linha"><button class="cinza" onclick="irAba(\'minhas\')">Ver em Minhas vagas</button></div>'; }catch(e){ msgPerto(btn,erroSimples(e),"erro"); btn.disabled=false; btn.textContent="✅ Já paguei — aguardando conferência"; } } async function publicarVaga(btn){
+async function publicarVaga(btn){
   const titulo=$("vaga-titulo").value.trim(), c=calcTotal(), data=$("vaga-data").value;
   if(!titulo||c.v<=0||!data||!$("vaga-cidade").value.trim()||!$("vaga-bairro").value.trim()){
     msg("Preencha título, valor da diária, dia, cidade e bairro.","erro"); return; }
@@ -785,16 +862,25 @@ function telaPixPendente(jobId,total){ const codigo=pixCopiaCola(PIX_PLATAFORMA,
       daily_value:c.v,slots:c.s,work_date:data,
       start_time:$("vaga-inicio").value||null,end_time:$("vaga-fim").value||null,
       city:$("vaga-cidade").value.trim(),neighborhood:$("vaga-bairro").value.trim(),
-      exact_address:$("vaga-endereco").value.trim()||null,status:"awaiting_payment"}});
+      exact_address:$("vaga-endereco").value.trim()||null,contact_person:$("vaga-procurar").value.trim()||null,status:"awaiting_payment"}});
     const vaga=vagas[0], total=Number(vaga.total_due||c.total);
     await api("/rest/v1/job_payments",{method:"POST",headers:{Prefer:"return=representation"},body:{
       job_id:vaga.id,advertiser_id:perfil.id,amount:total,pix_destination:PIX_PLATAFORMA,status:"pending"}});
-    document.getElementById("vaga-pix").innerHTML=telaPixPendente(vaga.id,total);
+    await api("/rest/v1/jobs?id=eq."+vaga.id,{method:"PATCH",body:{status:"awaiting_review"}});
+    const codigo=pixCopiaCola(PIX_PLATAFORMA,total,"TRAMPO JA","NOVA IGUACU");
+    $("vaga-pix").innerHTML='<div class="ok"><h3>💸 Pague '+moeda(total)+" no Pix para a vaga entrar</h3>"
+      +"<p>Chave Pix: <b>"+PIX_PLATAFORMA+"</b></p>"
+      +'<div class="linha"><button class="cinza" onclick="copiar(\''+PIX_PLATAFORMA+'\',\'Chave Pix copiada!\')">Copiar chave Pix</button></div>'
+      +'<p class="muted">Ou use o código copia e cola (já vem com o valor):</p>'
+      +'<div class="codigo">'+esc(codigo)+"</div>"
+      +'<div class="linha"><button class="verde" onclick="copiar(\''+codigo+'\',\'Código Pix copiado!\')">Copiar código Pix</button></div>'
+      +'<p>Depois de pagar, a administração confere o recebimento e a vaga abre para os trabalhadores. '
+      +'Acompanhe em <b>Minhas vagas</b>.</p></div>';
     $("vaga-pix").scrollIntoView({behavior:"smooth"});
-    btn.textContent="✔ Vaga registrada — aguardando pagamento do Pix";
+    btn.textContent="✔ Vaga registrada — aguardando Pix";
   } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; btn.textContent="Publicar e pagar"; }
 }
-const STATUS_JOB={draft:"Rascunho",awaiting_payment:"⏳ Aguardando pagamento do Pix",awaiting_review:"⏳ Aguardando conferência do Pix",open:"✅ Aberta",filled:"Preenchida",completed:"✔ Concluída",cancelled:"Cancelada"};
+const STATUS_JOB={draft:"Rascunho",awaiting_payment:"⏳ Aguardando pagamento",awaiting_review:"⏳ Aguardando conferência do Pix",open:"✅ Aberta",filled:"Preenchida",completed:"✔ Concluída",cancelled:"Cancelada"};
 async function telaMinhasVagas(box){
   const [vagas, shifts] = await Promise.all([
     rest("jobs","advertiser_id=eq."+perfil.id+"&select=*&order=created_at.desc"),
@@ -812,7 +898,7 @@ async function telaMinhasVagas(box){
      +'<p class="muted">'+moeda(v.daily_value)+" × "+v.slots+" vaga(s) • total "+moeda(v.total_due)+" • "+dataBR(v.work_date)
      +" • "+esc(v.neighborhood)+", "+esc(v.city)+"</p>"
      +(v.requirements?'<div class="exig"><b>⚠️ Exigências:</b> '+esc(v.requirements)+"</div>":"")
-     +(v.status==="awaiting_payment"?telaPixPendente(v.id,Number(v.total_due||0)):"")+'<div class="linha"><button onclick="verCandidatos(\''+v.id+'\')">👥 Ver candidatos</button></div>'
+     +'<div class="linha"><button onclick="verCandidatos(\''+v.id+'\')">👥 Ver candidatos</button></div>'
      +'<div id="cand-'+v.id+'"></div></div>';
   }
   const ativos=(shifts||[]).filter(s=>["scheduled","checkin_requested","checked_in","checkout_requested","checked_out"].includes(s.status));
@@ -845,6 +931,7 @@ async function verCandidatos(jobId){
       +'<br><span class="muted">'+esc(areaTxt(c))+" • "+esc(c.neighborhood||"")+", "+esc(c.city||"")
       +(c.rating_count?" • ⭐ "+esc(c.rating_avg)+" ("+c.rating_count+")":" • sem avaliações ainda")
       +"<br>"+(STATUS_APP[c.application_status]||c.application_status)+"</span></div></div>"
+      +(c.about_me?'<p style="margin:10px 0 0"><b>🙋 Sobre mim:</b> '+esc(c.about_me)+'</p>':"")
       +(c.application_status==="applied"
         ? '<div class="linha"><button class="verde" onclick="aprovarCandidato(\''+c.application_id+'\',\''+jobId+'\',\''+c.worker_id+'\',this)">✅ Aprovar</button>'
           +'<button class="vermelho" onclick="recusarCandidato(\''+c.application_id+'\',\''+jobId+'\',this)">Recusar</button></div>'
@@ -875,7 +962,7 @@ async function confirmarCheckin(id,btn){ btn.disabled=true;
   }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 async function confirmarCheckout(id,btn){ btn.disabled=true;
   try{ await atualizarShift(id,{status:"checked_out",checkout_ok_by:perfil.id,checkout_ok_at:new Date().toISOString()});
-    msg("🏁 Check-out confirmado! O trabalhador já pode solicitar o Pix. Pix cai em até 2 horas.","ok"); await desenharAba();
+    msg("🏁 Check-out confirmado! O trabalhador já pode solicitar o Pix.","ok"); await desenharAba();
   }catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 
 
@@ -1024,6 +1111,7 @@ async function abrirConfirmacaoQR(shiftId, tipo){
       + (trabalhador.rating_count
           ? ' <span class="tag">⭐ ' + esc(trabalhador.rating_avg) + " (" + trabalhador.rating_count + ")</span>"
           : ' <span class="tag">sem avaliações ainda</span>')
+      + (trabalhador.about_me ? '<p style="margin:10px 0 0"><b>🙋 Sobre mim:</b> '+esc(trabalhador.about_me)+'</p>' : "")
       + (trabalhador.avatar_path ? "" : '<div class="erro"><b>Este trabalhador ainda não enviou foto.</b> Confira o nome e o documento dele pessoalmente antes de confirmar.</div>')
       + "</div>"
       + "<p>Vaga: <b>" + esc(j.title || "Diária") + "</b><br>"
@@ -1088,7 +1176,7 @@ function duvidasHTML(prefixo){
         + "Aprovar um candidato não cobra de novo.")
     + itemDuvida("E se ninguém aparecer, ou o trabalhador faltar?",
         "<b>Devolve tudo.</b> Sem trabalho, a gente não fica com nada de ninguém: você recebe de volta <b>a diária + os 10% + os R$ 5,00</b>. "
-        + "Fale com o suporte pelo formulário no fim desta página ou pelo e-mail <b>seutrampojaoficial@gmail.com</b>..")
+        + "Fale com o suporte pelo formulário no fim desta página ou pelo e-mail <b>seutrampojaoficial@gmail.com</b>.")
     + itemDuvida("Como sei quem chegou?",
         "O trabalhador mostra o <b>QR de entrada</b> e, no fim, o <b>QR de saída</b>. Você escaneia com a câmera, vê a <b>foto bem grande</b>, "
         + "confere se é o mesmo rosto, marca a conferência e confirma. Os horários ficam registrados.")
@@ -1103,12 +1191,16 @@ function duvidasHTML(prefixo){
         "A <b>diária integral, sem desconto</b>. A taxa do Trampo Já quem paga é a empresa, não você.")
     + itemDuvida("Quando eu recebo?",
         "Depois que a empresa confirma sua <b>saída pelo QR</b>, toque em <b>“Solicitar meu Pix”</b> no aplicativo. "
-        + "A administração paga no seu <b>Pix principal</b>, cadastrado no Perfil, na área 🏦 Recebimento. Pix cai em até 2 horas.")
+        + "A administração paga no seu <b>Pix principal</b>, cadastrado no Perfil, na área 🏦 Recebimento. <b>O Pix cai em até 2 horas após a solicitação.</b>")
     + itemDuvida("Preciso de MEI?",
         "<b>Não.</b> Você não precisa de MEI nem de empresa para se cadastrar e trabalhar pelas diárias.")
     + itemDuvida("Quais documentos são obrigatórios?",
-        "São 3: <b>1) RG ou CNH, 2) selfie, 3) comprovante de residência</b>. Envie no Perfil, em Documentos. "
+        "<b>No cadastro inicial, nenhum.</b> Primeiro você cria a conta com nome, área, cidade, bairro e foto. "
+        + "Os documentos são o passo 2, só para se candidatar a uma vaga real: <b>1) RG ou CNH, 2) selfie, 3) comprovante de residência</b>, no Perfil. "
         + "Enviou os 3, já pode se candidatar. A aprovação leva <b>até 48 horas</b> e o selo só aparece com os 3 aprovados.")
+    + itemDuvida("O que são as diárias previstas de fim de ano?",
+        "São <b>chamadas de interesse</b>, não vagas abertas: ainda <b>não há empresa confirmada</b>, nem valor, nem data, e <b>não é trabalho garantido</b>. "
+        + "Você cadastra seu interesse na área e a gente avisa quando uma vaga real abrir. Vaga de verdade aparece em <b>💼 Vagas abertas</b>.")
     + itemDuvida("Como entro e saio do trabalho?",
         "Na diária aprovada, abra <b>“Meu QR de entrada”</b> e mostre para a empresa escanear. No fim, mostre o <b>“Meu QR de saída”</b>. "
         + "Pode mostrar na tela ou tirar print antes. <b>Não compartilhe seu QR:</b> a empresa confere seu rosto com sua foto bem grande.")
@@ -1117,14 +1209,14 @@ function duvidasHTML(prefixo){
         + "contando a vaga, o dia e o horário. A administração analisa os registros e resolve com você.")
     + itemDuvida("A empresa vê meus dados?",
         "A empresa vê seu <b>nome, foto, área, nota e selo de documentos</b>. Ela <b>não vê</b> seu telefone, seus documentos, "
-        + "seu Pix, seus dados bancários nem seus contatos de emergência. O endereço exato da vaga você só recebe depois de aprovado.")
+        + "seu Pix, seus dados bancários nem seus contatos de emergência. O nome da empresa, o endereço exato e quem procurar você só recebe depois de aprovado. Toda comunicação é pelo chat do aplicativo.")
     + itemDuvida("Para que servem os contatos de emergência?",
         "No Perfil você cadastra <b>3 contatos de emergência</b> (nome e telefone). Só a administração vê, e só usa "
         + "se acontecer alguma emergência durante a diária. A empresa nunca vê.")
     + "<h3>⚡ Geral</h3>"
     + itemDuvida("Como faço meu cadastro?",
         "É grátis. Na abertura, toque em <b>“Sou o prestador”</b> (quero trabalhar) ou <b>“Sou o contratante”</b> (quero contratar), "
-        + "preencha nome, e-mail, senha, WhatsApp, cidade, bairro e área. Prestador: logo depois, envie foto e documentos no Perfil.")
+        + "preencha nome, área, cidade, bairro, e-mail, senha e WhatsApp. Prestador: logo depois, envie sua foto no Perfil. Documento só no passo 2, para se candidatar a vaga real.")
     + itemDuvida("Esqueci minha senha. E agora?",
         "Toque em <b>“Já tenho conta — Entrar”</b>, digite seu e-mail e toque em <b>“Esqueci minha senha”</b>. "
         + "Chega um link no seu e-mail para trocar a senha. Confira também a caixa de spam.")
@@ -1325,6 +1417,7 @@ async function telaAdmin(box){
      +'<div class="linha"><button class="verde" onclick="resolverTicket(\''+t.id+'\',this)">✔ Marcar lido/resolvido</button></div></div>';
   }
 
+  h+="<h2>💬 Conversas (administração)</h2><div class='card' id='admin-chats'><p class='muted'>Carregando conversas…</p></div>";
   h+="<h2>👥 Contas</h2><div class='card'>"
     +(perfis.lista.length?perfis.lista.map(p=>"<p><b>"+esc(p.full_name)+"</b> <span class='tag'>"+esc(p.role)+"</span>"
       +(p.documents_verified?' <span class="selo">✔ docs</span>':"")
@@ -1335,6 +1428,15 @@ async function telaAdmin(box){
       +'<br><span class="muted">'+moeda(v.daily_value)+" × "+v.slots+" • total "+moeda(v.total_due)+" • "+dataBR(v.work_date)+"</span></p>").join("")
       :'<p class="muted">Nenhuma vaga ainda.</p>')+"</div>";
   box.innerHTML=h;
+  try {
+    const msgs=await rest("chat_messages","select=application_id,sender_id,body,created_at&order=created_at.desc&limit=100");
+    const porApp={}; (msgs||[]).forEach(m=>{ (porApp[m.application_id]=porApp[m.application_id]||[]).push(m); });
+    const ids=Object.keys(porApp);
+    $("admin-chats").innerHTML = ids.length ? ids.map(id=>
+      "<p><b>Conversa</b> <span class='muted'>"+porApp[id].length+" mensagem(ns) recentes</span></p>"
+      + porApp[id].slice().reverse().map(m=>"<p class='muted'>"+esc(nome(m.sender_id))+" • "+horaBR(m.created_at)+"<br>"+esc(m.body)+"</p>").join("")
+    ).join("<hr>") : "<p class='muted'>Nenhuma conversa ainda.</p>";
+  } catch(e){ const el=$("admin-chats"); if(el) el.innerHTML="<p class='muted'>Não consegui carregar as conversas.</p>"; }
 }
 async function confirmarPagamento(pagId, jobId, btn){ btn.disabled=true;
   try {
@@ -1387,6 +1489,7 @@ async function resolverTicket(id, btn){ btn.disabled=true;
   } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 // ---------- Início ----------
 $("duvidas-publicas").innerHTML = duvidasHTML("duv-publica");
+$("previsoes-publicas").innerHTML = previsoesHTML();
 (async function iniciar(){
   if(location.hash === "#duvidas" && !qrPendente){
     if(sessao && sessao.user){ try { await entrarNoApp(); return; } catch(e){} }

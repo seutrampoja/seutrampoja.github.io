@@ -146,7 +146,7 @@ footer a:active{text-decoration:underline}
 const SUPABASE_URL = "https://txpwwbqrvvmyqxklrwqh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4YomcfxRO_Ocv8vcrY27jA_pSPhPKWD";
 const PIX_PLATAFORMA = "seutrampojaoficial@gmail.com";
-const AREAS = ["Garçom","Garçonete","Cumim / ajudante","Manobrista","Segurança","Recepcionista","Copeiro","Limpeza","Pintor","Auxiliar administrativo","Comércio / vendas","Outros"];
+const AREAS = ["Garçom","Garçonete","Cumim / ajudante","Manobrista","Motorista","Segurança","Recepcionista","Copeiro","Limpeza","Auxiliar de serviços gerais","Pintor","Auxiliar administrativo","Comércio / vendas","Outros"];
 let sessao = null, perfil = null, aba = "vagas", chatAtual = null;
 let qrPendente = null, qrStream = null, qrTimer = null;
 (function lerQRdaURL(){
@@ -272,10 +272,13 @@ const PREVISOES_FIM_ANO=[
   {area:"Recepcionista",titulo:"🛎️ Recepcionista",texto:"Recepção de festas, eventos e empresas no fim de ano."},
   {area:"Limpeza",titulo:"🧹 Limpeza pós-festa",texto:"Limpeza depois de festa e evento, geralmente no dia seguinte."},
   {area:"Manobrista",titulo:"🚗 Manobrista",texto:"Estacionamentos e eventos com muito carro no fim de ano."},
-  {area:"Comércio / vendas",titulo:"🛍️ Comércio / caixa",texto:"Lojas com movimento forte de fim de ano costumam reforçar a equipe."}
+  {area:"Comércio / vendas",titulo:"🛍️ Comércio / caixa",texto:"Lojas com movimento forte de fim de ano costumam reforçar a equipe."},
+{area:"Segurança",titulo:"🛡️ Segurança",texto:"Eventos, festas e empresas costumam reforçar a segurança em dias de movimento. Informe sua experiência e cursos, se tiver."},
+{area:"Motorista",titulo:"🚙 Motorista",texto:"Empresas e eventos podem precisar de motorista para diária. Informe categoria da CNH e experiência no cadastro."},
+{area:"Auxiliar de serviços gerais",titulo:"🧰 Auxiliar de serviços gerais",texto:"Empresas, condomínios e eventos podem precisar de apoio geral para diária: organização, carga leve, limpeza e ajuda na operação."}
 ];
 function previsoesHTML(){
-  return '<div class="card"><h2>🎉 Diárias previstas para o fim de ano</h2>'
+  return '<div class="card"><h2>BANCO DE TALENTOS</h2>'
   + '<div class="exig"><b>⚠️ Atenção, leia antes:</b> isto <b>não é vaga aberta</b> e <b>não é trabalho garantido</b>. '
   + 'Ainda <b>não há empresa confirmada</b>, nem valor, nem data. São áreas que costumam chamar gente no fim de ano. '
   + 'Cadastre seu interesse e a gente avisa quando uma vaga real abrir. Só se candidate de verdade quando a vaga aparecer em <b>💼 Vagas abertas</b>.</div>'
@@ -340,7 +343,7 @@ async function carregarVagasPublicas(){
   try {
     const vagas = await rpc("get_public_jobs");
     box.innerHTML = vagas && vagas.length ? vagas.map(v=>cartaoVaga(v,false)).join("")
-      : '<p class="muted">Nenhuma vaga real aberta agora. Volte daqui a pouco — vaga nova entra todo dia. ⚡<br>Logo abaixo você pode cadastrar interesse nas diárias previstas de fim de ano, mas atenção: previsão não é vaga garantida.</p>';
+      : '<p class="muted">Nenhuma vaga real aberta agora. Volte daqui a pouco — vaga nova entra todo dia. ⚡<br>Logo abaixo você pode entrar no BANCO DE TALENTOS, mas atenção: cadastro de interesse não é vaga garantida.</p>';
   } catch(e){ box.innerHTML = '<p class="muted">Não consegui carregar as vagas agora. Toque para tentar de novo.</p><button class="cinza largo" onclick="carregarVagasPublicas()">Tentar de novo</button>'; }
 }
 // ---------- Cadastro / login ----------
@@ -1198,7 +1201,7 @@ function duvidasHTML(prefixo){
         "<b>No cadastro inicial, nenhum.</b> Primeiro você cria a conta com nome, área, cidade, bairro e foto. "
         + "Os documentos são o passo 2, só para se candidatar a uma vaga real: <b>1) RG ou CNH, 2) selfie, 3) comprovante de residência</b>, no Perfil. "
         + "Enviou os 3, já pode se candidatar. A aprovação leva <b>até 48 horas</b> e o selo só aparece com os 3 aprovados.")
-    + itemDuvida("O que são as diárias previstas de fim de ano?",
+    + itemDuvida("O que é o BANCO DE TALENTOS?",
         "São <b>chamadas de interesse</b>, não vagas abertas: ainda <b>não há empresa confirmada</b>, nem valor, nem data, e <b>não é trabalho garantido</b>. "
         + "Você cadastra seu interesse na área e a gente avisa quando uma vaga real abrir. Vaga de verdade aparece em <b>💼 Vagas abertas</b>.")
     + itemDuvida("Como entro e saio do trabalho?",

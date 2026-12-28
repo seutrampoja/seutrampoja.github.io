@@ -87,13 +87,14 @@ footer a:active{text-decoration:underline}
     <h2>Trabalhou, recebeu no Pix. ⚡</h2>
     <p class="muted">Diárias e bicos no Rio de Janeiro. Cadastro grátis.</p>
     <div class="grande">
-      <button class="verde" onclick="abrirCadastro('prestador')">🙋 Quero trabalhar<br><small>sou prestador</small></button>
-      <button onclick="abrirCadastro('anunciante')">🏢 Quero contratar<br><small>sou contratante</small></button>
+      <button class="verde" onclick="abrirCadastro('prestador')">🙋 Prestador<br><small>quero trabalhar</small></button>
+      <button onclick="abrirCadastro('anunciante')">🏢 Contratante<br><small>quero contratar</small></button>
+      <button class="cinza" onclick="abrirLogin()">🛠️ Administrador<br><small>entrar</small></button>
+      <button class="cinza" onclick="verVagas()">💼 Vagas<br><small>vagas reais abertas</small></button>
     </div>
     <div class="linha"><button class="cinza" onclick="abrirLogin()">Já tenho conta — Entrar</button></div>
   </div>
-  <div class="card"><h2>💼 Vagas abertas</h2><div id="vagas-publicas"><p class="muted">Carregando vagas…</p></div></div>
-  <div id="previsoes-publicas"></div>
+  <div class="card" id="vagas-card"><h2>💼 Vagas abertas</h2><div id="vagas-publicas"><p class="muted">Carregando vagas…</p></div></div>
   <div class="card"><h3>Como funciona</h3>
     <ol class="passos">
       <li>A empresa publica a diária.</li>
@@ -271,7 +272,7 @@ function pixCopiaCola(chave, valor, nome, cidade){
         + emv("62", emv("05","***")) + "6304";
   return p + crc16(p);
 }
-// ---------- Diárias previstas (interesse, NÃO são vagas) ----------
+// ---------- Interesses antigos (sem tela; dados preservados, nada apagado) ----------
 const PREVISOES_FIM_ANO=[
   {area:"Garçom",titulo:"🍽️ Garçom / cumim para festas",texto:"Festas e eventos de fim de ano costumam precisar de garçom e cumim."},
   {area:"Recepcionista",titulo:"🛎️ Recepcionista",texto:"Recepção de festas, eventos e empresas no fim de ano."},
@@ -282,13 +283,6 @@ const PREVISOES_FIM_ANO=[
   {area:"Motorista",titulo:"🚙 Motorista",texto:"Empresas e eventos podem precisar de motorista para diária. Informe categoria da CNH e experiência no cadastro."},
   {area:"Auxiliar de serviços gerais",titulo:"🧰 Auxiliar de serviços gerais",texto:"Empresas, condomínios e eventos podem precisar de apoio geral para diária: organização, carga leve, limpeza e ajuda na operação."}
 ];
-function previsoesHTML(){
-  return '<div class="card"><h2>BANCO DE TALENTOS</h2>'
-  + '<p class="muted">Ainda <b>não são vagas abertas</b>. Cadastre seu interesse e avisamos quando uma vaga real abrir.</p>'
-  + PREVISOES_FIM_ANO.map(x=>'<div class="banco-linha"><b>'+esc(x.titulo)+'</b>'
-      + '<button class="amarelo" onclick="interessePrevisto(\''+esc(x.area)+'\',\''+esc(x.titulo)+'\')">Tenho interesse</button></div>').join("")
-  + '</div>';
-}
 async function registrarInteressePendente(){
   if(!perfil || perfil.role!=="prestador") return false;
   let dados=null;
@@ -339,12 +333,13 @@ function cartaoVaga(v, logado){
       : (!logado ? '<button class="verde largo" onclick="abrirCadastro(\'prestador\')">✋ Quero trabalhar — criar conta grátis</button>' : ""))
   + "</div>";
 }
+function verVagas(){ const el=$("vagas-card"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }
 async function carregarVagasPublicas(){
   const box = $("vagas-publicas");
   try {
     const vagas = await rpc("get_public_jobs");
     box.innerHTML = vagas && vagas.length ? vagas.map(v=>cartaoVaga(v,false)).join("")
-      : '<p class="muted">Nenhuma vaga aberta agora. Entre no Banco de Talentos abaixo para ser avisado.</p>';
+      : '<p class="muted">Nenhuma vaga real aberta agora. Volte daqui a pouco. ⚡</p>';
   } catch(e){ box.innerHTML = '<p class="muted">Não consegui carregar as vagas agora. Toque para tentar de novo.</p><button class="cinza largo" onclick="carregarVagasPublicas()">Tentar de novo</button>'; }
 }
 // ---------- Cadastro / login ----------
@@ -467,7 +462,6 @@ async function telaVagas(box){
   box.innerHTML = cabecalho() + "<h2>💼 Vagas abertas</h2>"
     + (vagas && vagas.length ? vagas.map(v=>cartaoVaga(v,true)).join("")
        : '<div class="card"><p class="muted">Nenhuma vaga real aberta agora. Volte daqui a pouco. ⚡</p></div>')
-    + previsoesHTML();
 }
 async function candidatar(jobId, btn){
   btn.disabled=true; btn.textContent="Conferindo documentos…";
@@ -739,7 +733,7 @@ async function carregarMeusDocs(){
       +outros.map(d=>({pending:"⏳ aguardando conferência",verified:"✔ verificado",rejected:"❌ recusado"}[d.status]||d.status)).join(", ")+"</p>";
     const faltam=docsQueFaltamEnviar(docs);
     h+= faltam.length
-      ? '<div class="aviso"><b>Falta enviar: '+faltam.map(i=>esc(i.titulo.replace(/^\d+\) /,""))).join(", ")+'.</b> Seu cadastro continua valendo e você pode ver as vagas e cadastrar interesse. Só a candidatura a vaga real espera os 3 documentos enviados.</div>'
+      ? '<div class="aviso"><b>Falta enviar: '+faltam.map(i=>esc(i.titulo.replace(/^\d+\) /,""))).join(", ")+'.</b> Seu cadastro continua valendo e você pode ver as vagas. Só a candidatura a vaga real espera os 3 documentos enviados.</div>'
       : '<div class="ok">✅ <b>Os 3 documentos obrigatórios foram enviados.</b> Você já pode se candidatar, mesmo enquanto a administração confere.</div>';
     box.innerHTML=h;
   } catch(e){ box.innerHTML='<p class="muted">Não consegui carregar seus documentos agora. Recarregue a página.</p>'; }
@@ -1202,9 +1196,6 @@ function duvidasHTML(prefixo){
         "<b>No cadastro inicial, nenhum.</b> Primeiro você cria a conta com nome, área, cidade, bairro e foto. "
         + "Os documentos são o passo 2, só para se candidatar a uma vaga real: <b>1) RG ou CNH, 2) selfie, 3) comprovante de residência</b>, no Perfil. "
         + "Enviou os 3, já pode se candidatar. A aprovação leva <b>até 48 horas</b> e o selo só aparece com os 3 aprovados.")
-    + itemDuvida("O que é o BANCO DE TALENTOS?",
-        "São <b>chamadas de interesse</b>, não vagas abertas: ainda <b>não há empresa confirmada</b>, nem valor, nem data, e <b>não é trabalho garantido</b>. "
-        + "Você cadastra seu interesse na área e a gente avisa quando uma vaga real abrir. Vaga de verdade aparece em <b>💼 Vagas abertas</b>.")
     + itemDuvida("Como entro e saio do trabalho?",
         "Na diária aprovada, abra <b>“Meu QR de entrada”</b> e mostre para a empresa escanear. No fim, mostre o <b>“Meu QR de saída”</b>. "
         + "Pode mostrar na tela ou tirar print antes. <b>Não compartilhe seu QR:</b> a empresa confere seu rosto com sua foto bem grande.")
@@ -1495,7 +1486,6 @@ async function resolverTicket(id, btn){ btn.disabled=true;
   } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 // ---------- Início ----------
 $("duvidas-publicas").innerHTML = duvidasHTML("duv-publica");
-$("previsoes-publicas").innerHTML = previsoesHTML();
 (async function iniciar(){
   if(location.hash === "#duvidas" && !qrPendente){
     if(sessao && sessao.user){ try { await entrarNoApp(); return; } catch(e){} }

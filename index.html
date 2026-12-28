@@ -65,6 +65,10 @@ nav.baixo button.ativo{color:var(--azul)}nav.baixo b{font-size:20px;line-height:
 .notas{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
 .notas button{font-size:24px;padding:14px 0;background:#e8eef6;color:var(--azul);border:2px solid transparent}
 .notas button.sel{background:var(--amarelo);border-color:var(--azul);color:#3a2f00}
+.banco-linha{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--borda)}
+.banco-linha:last-child{border-bottom:0}.banco-linha b{font-size:16px}.banco-linha button{flex:0 0 auto;padding:10px 13px;font-size:14px;min-height:44px}
+.atalhos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.atalhos button{background:#fff;color:var(--azul);border:1.5px solid var(--borda);font-size:15px}
+.passos{margin:0;padding-left:22px;line-height:1.55}.passos li{margin:4px 0}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 10px 22px}
 footer a{display:inline-block;margin-top:8px;color:var(--azul);font-weight:700;font-size:15px;text-decoration:none}
 footer a:active{text-decoration:underline}
@@ -81,27 +85,28 @@ footer a:active{text-decoration:underline}
 <section id="tela-inicio">
   <div class="card">
     <h2>Trabalhou, recebeu no Pix. ⚡</h2>
-    <p class="muted">Veja as vagas sem cadastro. Para trabalhar ou contratar, crie sua conta grátis.</p>
-    <h3>Quem é você?</h3>
+    <p class="muted">Diárias e bicos no Rio de Janeiro. Cadastro grátis.</p>
     <div class="grande">
-      <button class="verde" onclick="abrirCadastro('prestador')">🙋 Sou o prestador<br><small>quero trabalhar</small></button>
-      <button onclick="abrirCadastro('anunciante')">🏢 Sou o contratante<br><small>quero contratar</small></button>
+      <button class="verde" onclick="abrirCadastro('prestador')">🙋 Quero trabalhar<br><small>sou prestador</small></button>
+      <button onclick="abrirCadastro('anunciante')">🏢 Quero contratar<br><small>sou contratante</small></button>
     </div>
     <div class="linha"><button class="cinza" onclick="abrirLogin()">Já tenho conta — Entrar</button></div>
-    <div class="linha"><button class="amarelo" onclick="abrirFeedback()">💬 Dê seu feedback — sem cadastro</button></div>
-    <div class="linha"><button onclick="abrirDuvidas()">❓ Dúvidas — respostas rápidas</button></div>
   </div>
   <div class="card"><h2>💼 Vagas abertas</h2><div id="vagas-publicas"><p class="muted">Carregando vagas…</p></div></div>
   <div id="previsoes-publicas"></div>
   <div class="card"><h3>Como funciona</h3>
-    <p>1️⃣ A empresa publica a vaga e paga antes pelo Pix.<br>
-    2️⃣ O trabalhador se candidata e a empresa aprova.<br>
-    3️⃣ No dia: o trabalhador mostra o QR de entrada e o de saída; a empresa escaneia e confirma na hora.<br>
-    4️⃣ Terminou? A diária integral cai no Pix do trabalhador, sem desconto.</p>
-    <p class="muted pequeno">Suporte: seutrampojaoficial@gmail.com</p>
+    <ol class="passos">
+      <li>A empresa publica a diária.</li>
+      <li>O trabalhador se candidata e a empresa aprova.</li>
+      <li>Trabalhou, recebeu a diária integral no Pix.</li>
+    </ol>
   </div>
-  <div class="card faq" id="duvidas"><div id="duvidas-publicas"></div></div>
-  <div class="card" id="feedback">
+  <div class="atalhos">
+    <button onclick="abrirDuvidas()">❓ Dúvidas</button>
+    <button onclick="abrirFeedback()">💬 Dar opinião</button>
+  </div>
+  <div class="card faq oculto" id="duvidas"><div id="duvidas-publicas"></div></div>
+  <div class="card oculto" id="feedback">
     <h2>💬 Dê seu feedback</h2>
     <p class="muted">Estamos começando e sua opinião vale muito. <b>Não precisa de cadastro.</b> Leva menos de 1 minuto.</p>
     <div id="feedback-form">
@@ -273,20 +278,16 @@ const PREVISOES_FIM_ANO=[
   {area:"Limpeza",titulo:"🧹 Limpeza pós-festa",texto:"Limpeza depois de festa e evento, geralmente no dia seguinte."},
   {area:"Manobrista",titulo:"🚗 Manobrista",texto:"Estacionamentos e eventos com muito carro no fim de ano."},
   {area:"Comércio / vendas",titulo:"🛍️ Comércio / caixa",texto:"Lojas com movimento forte de fim de ano costumam reforçar a equipe."},
-{area:"Segurança",titulo:"🛡️ Segurança",texto:"Eventos, festas e empresas costumam reforçar a segurança em dias de movimento. Informe sua experiência e cursos, se tiver."},
-{area:"Motorista",titulo:"🚙 Motorista",texto:"Empresas e eventos podem precisar de motorista para diária. Informe categoria da CNH e experiência no cadastro."},
-{area:"Auxiliar de serviços gerais",titulo:"🧰 Auxiliar de serviços gerais",texto:"Empresas, condomínios e eventos podem precisar de apoio geral para diária: organização, carga leve, limpeza e ajuda na operação."}
+  {area:"Segurança",titulo:"🛡️ Segurança",texto:"Eventos, festas e empresas costumam reforçar a segurança em dias de movimento. Informe sua experiência e cursos, se tiver."},
+  {area:"Motorista",titulo:"🚙 Motorista",texto:"Empresas e eventos podem precisar de motorista para diária. Informe categoria da CNH e experiência no cadastro."},
+  {area:"Auxiliar de serviços gerais",titulo:"🧰 Auxiliar de serviços gerais",texto:"Empresas, condomínios e eventos podem precisar de apoio geral para diária: organização, carga leve, limpeza e ajuda na operação."}
 ];
 function previsoesHTML(){
   return '<div class="card"><h2>BANCO DE TALENTOS</h2>'
-  + '<div class="exig"><b>⚠️ Atenção, leia antes:</b> isto <b>não é vaga aberta</b> e <b>não é trabalho garantido</b>. '
-  + 'Ainda <b>não há empresa confirmada</b>, nem valor, nem data. São áreas que costumam chamar gente no fim de ano. '
-  + 'Cadastre seu interesse e a gente avisa quando uma vaga real abrir. Só se candidate de verdade quando a vaga aparecer em <b>💼 Vagas abertas</b>.</div>'
-  + PREVISOES_FIM_ANO.map(x=>'<div class="card prevista"><h3>'+esc(x.titulo)+'</h3>'
-      + '<span class="tag">interesse — sem empresa confirmada</span>'
-      + '<p>'+esc(x.texto)+'</p>'
-      + '<button class="amarelo largo" onclick="interessePrevisto(\''+esc(x.area)+'\',\''+esc(x.titulo)+'\')">🙋 Tenho interesse — avisa quando abrir</button></div>').join("")
-  + '<p class="muted pequeno">Cadastro de interesse é grátis e não pede documento agora. Documento só quando você for se candidatar a uma vaga real.</p></div>';
+  + '<p class="muted">Ainda <b>não são vagas abertas</b>. Cadastre seu interesse e avisamos quando uma vaga real abrir.</p>'
+  + PREVISOES_FIM_ANO.map(x=>'<div class="banco-linha"><b>'+esc(x.titulo)+'</b>'
+      + '<button class="amarelo" onclick="interessePrevisto(\''+esc(x.area)+'\',\''+esc(x.titulo)+'\')">Tenho interesse</button></div>').join("")
+  + '</div>';
 }
 async function registrarInteressePendente(){
   if(!perfil || perfil.role!=="prestador") return false;
@@ -343,7 +344,7 @@ async function carregarVagasPublicas(){
   try {
     const vagas = await rpc("get_public_jobs");
     box.innerHTML = vagas && vagas.length ? vagas.map(v=>cartaoVaga(v,false)).join("")
-      : '<p class="muted">Nenhuma vaga real aberta agora. Volte daqui a pouco — vaga nova entra todo dia. ⚡<br>Logo abaixo você pode entrar no BANCO DE TALENTOS, mas atenção: cadastro de interesse não é vaga garantida.</p>';
+      : '<p class="muted">Nenhuma vaga aberta agora. Entre no Banco de Talentos abaixo para ser avisado.</p>';
   } catch(e){ box.innerHTML = '<p class="muted">Não consegui carregar as vagas agora. Toque para tentar de novo.</p><button class="cinza largo" onclick="carregarVagasPublicas()">Tentar de novo</button>'; }
 }
 // ---------- Cadastro / login ----------
@@ -351,8 +352,8 @@ function abrirCadastro(papel, areaPre, rotuloInteresse){
   msg(""); mostrar("tela-auth");
   $("auth-card").innerHTML = "<h2>"+(papel==="anunciante"?"🏢 Conta do contratante":"🙋 Conta do prestador")+"</h2>"
   + '<p class="muted">Grátis. Seu WhatsApp fica escondido — o outro lado nunca vê.</p>'
-  + (papel==="prestador" && rotuloInteresse ? '<div class="exig"><b>🎉 Você está cadastrando interesse em: '+esc(rotuloInteresse)+'.</b><br>Isso ainda <b>não é vaga aberta nem trabalho garantido</b> — não há empresa confirmada. Crie sua conta grátis e a gente avisa quando uma vaga real abrir.</div>' : "")
-  + (papel==="prestador" ? '<div class="aviso"><b>Passo 1 — agora, rapidinho:</b> nome, área, cidade, bairro e, logo depois, sua foto no Perfil.<br><b>Sem documento agora.</b> RG/CNH, selfie e comprovante de residência só depois, no <b>passo 2</b>, quando você for se candidatar a uma vaga real. Só a administração vê os documentos.</div>' : "")
+  + (papel==="prestador" && rotuloInteresse ? '<div class="exig"><b>Interesse em: '+esc(rotuloInteresse)+'.</b> Ainda não é vaga aberta; avisamos quando abrir.</div>' : "")
+  + (papel==="prestador" ? '<div class="aviso"><b>Sem documento agora.</b> Documento só quando você se candidatar a uma vaga real.</div>' : "")
   + '<label>Seu nome completo</label><input id="cad-nome" autocomplete="name">'
   + campoArea("cad", areaPre || (papel==="anunciante"?"Comércio / vendas":"Garçom"), "")
   + '<label>Cidade</label><input id="cad-cidade" placeholder="Digite sua cidade">'
@@ -1246,6 +1247,7 @@ function abrirDuvidas(){
   mostrar("tela-inicio");
   if(location.hash !== "#duvidas") history.replaceState(null,"","#duvidas");
   const el = $("duvidas");
+  if(el) el.classList.remove("oculto");
   if(el) setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}), 60);
 }
 function telaDuvidas(box){
@@ -1302,6 +1304,7 @@ function abrirFeedback(){
   mostrar("tela-inicio");
   if(location.hash !== "#feedback") history.replaceState(null,"","#feedback");
   const el = $("feedback");
+  if(el) el.classList.remove("oculto");
   if(el) setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}), 60);
 }
 function selecionarNotaFeedback(n, btn){
@@ -1497,12 +1500,14 @@ $("previsoes-publicas").innerHTML = previsoesHTML();
   if(location.hash === "#duvidas" && !qrPendente){
     if(sessao && sessao.user){ try { await entrarNoApp(); return; } catch(e){} }
     mostrar("tela-inicio"); carregarVagasPublicas();
+    const duv=$("duvidas"); if(duv) duv.classList.remove("oculto");
     setTimeout(()=>{ const el=$("duvidas"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }, 250);
     return;
   }
   await renovarSePreciso();
   if(location.hash === "#feedback" && !qrPendente){
     mostrar("tela-inicio"); carregarVagasPublicas();
+    const fb=$("feedback"); if(fb) fb.classList.remove("oculto");
     setTimeout(()=>{ const el=$("feedback"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }, 250);
     return;
   }

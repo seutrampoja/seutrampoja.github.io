@@ -90,11 +90,11 @@ footer a:active{text-decoration:underline}
       <button class="verde" onclick="abrirCadastro('prestador')">🙋 Prestador<br><small>quero trabalhar</small></button>
       <button onclick="abrirCadastro('anunciante')">🏢 Contratante<br><small>quero contratar</small></button>
       <button class="cinza" onclick="abrirLogin()">🛠️ Administrador<br><small>entrar</small></button>
-      <button class="cinza" onclick="verVagas()">💼 Vagas<br><small>vagas reais abertas</small></button>
+      <button class="cinza" onclick="verVagas()">💼 Vagas abertas<br><small>ver vagas</small></button>
     </div>
     <div class="linha"><button class="cinza" onclick="abrirLogin()">Já tenho conta — Entrar</button></div>
   </div>
-  <div class="card" id="vagas-card"><h2>💼 Vagas abertas</h2><div id="vagas-publicas"><p class="muted">Carregando vagas…</p></div></div>
+  <div class="card" id="vagas-card"><h2>💼 Vagas abertas</h2><div id="vagas-publicas"><p class="muted">Carregando vagas…</p></div><div class="ok"><h3>🎉 100% GRÁTIS</h3><p>Anuncie suas vagas sem pagar nada. Faça seu cadastro grátis e publique sua vaga para receber candidatos.</p><button class="verde largo" onclick="abrirCadastro('anunciante')">✨ Faça seu cadastro grátis</button></div><div class="card prevista"><span class="tag">👀 Exemplo ilustrativo — não é uma vaga aberta</span><h3>Garçom para evento (demonstração)</h3><p class="muted">É assim que uma vaga aparece aqui: função, local, data, horário e valor da diária.</p><p class="valor">R$ 180 <small>/diária</small></p><p class="pequeno muted">Exemplo ilustrativo para demonstração. Não é uma vaga aberta e não recebe candidaturas.</p></div></div>
   <div class="card"><h3>Como funciona</h3>
     <ol class="passos">
       <li>A empresa publica a diária.</li>
@@ -299,7 +299,7 @@ async function registrarInteressePendente(){
         +"\nChamada: "+(dados.rotulo||dados.area)
         +"\nNome: "+(perfil.full_name||"(não informado)")
         +"\nBairro/cidade: "+(perfil.neighborhood||"")+", "+(perfil.city||"")
-        +"\nAvisar quando uma vaga real dessa área abrir.",
+        +"\nAvisar quando uma vaga dessa área abrir.",
       status:"open"}});
     localStorage.setItem(chave,"1");
     localStorage.removeItem("tj_interesse_fim_ano");
@@ -311,7 +311,7 @@ async function interessePrevisto(area, rotulo){
   if(perfil && perfil.role==="prestador"){
     const ok=await registrarInteressePendente();
     msg(ok
-      ? "✅ <b>Interesse registrado!</b> Quando uma vaga real de <b>"+esc(area)+"</b> abrir, a administração sabe que você quer ser avisado. Lembrando: ainda não há empresa confirmada, não é vaga garantida."
+      ? "✅ <b>Interesse registrado!</b> Quando uma vaga de <b>"+esc(area)+"</b> abrir, a administração sabe que você quer ser avisado. Lembrando: ainda não há empresa confirmada, não é vaga garantida."
       : "Seu interesse ficou guardado neste aparelho, mas não consegui enviar agora. Confira a internet e toque de novo daqui a pouco.","ok");
     return;
   }
@@ -339,7 +339,7 @@ async function carregarVagasPublicas(){
   try {
     const vagas = await rpc("get_public_jobs");
     box.innerHTML = vagas && vagas.length ? vagas.map(v=>cartaoVaga(v,false)).join("")
-      : '<p class="muted">Nenhuma vaga real aberta agora. Volte daqui a pouco. ⚡</p>';
+      : '<p class="muted">Estamos abrindo novas vagas. Faça seu cadastro grátis e volte daqui a pouco — novas vagas entram diariamente, após conferência. ⚡</p>';
   } catch(e){ box.innerHTML = '<p class="muted">Não consegui carregar as vagas agora. Toque para tentar de novo.</p><button class="cinza largo" onclick="carregarVagasPublicas()">Tentar de novo</button>'; }
 }
 // ---------- Cadastro / login ----------
@@ -348,7 +348,7 @@ function abrirCadastro(papel, areaPre, rotuloInteresse){
   $("auth-card").innerHTML = "<h2>"+(papel==="anunciante"?"🏢 Conta do contratante":"🙋 Conta do prestador")+"</h2>"
   + '<p class="muted">Grátis. Seu WhatsApp fica escondido — o outro lado nunca vê.</p>'
   + (papel==="prestador" && rotuloInteresse ? '<div class="exig"><b>Interesse em: '+esc(rotuloInteresse)+'.</b> Ainda não é vaga aberta; avisamos quando abrir.</div>' : "")
-  + (papel==="prestador" ? '<div class="aviso"><b>Sem documento agora.</b> Documento só quando você se candidatar a uma vaga real.</div>' : "")
+  + (papel==="prestador" ? '<div class="aviso"><b>Sem documento agora.</b> Documento só quando você se candidatar a uma vaga.</div>' : "")
   + '<label>Seu nome completo</label><input id="cad-nome" autocomplete="name">'
   + campoArea("cad", areaPre || (papel==="anunciante"?"Comércio / vendas":"Garçom"), "")
   + '<label>Cidade</label><input id="cad-cidade" placeholder="Digite sua cidade">'
@@ -461,7 +461,7 @@ async function telaVagas(box){
   const vagas = await rpc("get_public_jobs");
   box.innerHTML = cabecalho() + "<h2>💼 Vagas abertas</h2>"
     + (vagas && vagas.length ? vagas.map(v=>cartaoVaga(v,true)).join("")
-       : '<div class="card"><p class="muted">Nenhuma vaga real aberta agora. Volte daqui a pouco. ⚡</p></div>')
+       : '<div class="card"><p class="muted">Estamos abrindo novas vagas. Faça seu cadastro grátis e volte daqui a pouco — novas vagas entram diariamente, após conferência. ⚡</p></div>')
 }
 async function candidatar(jobId, btn){
   btn.disabled=true; btn.textContent="Conferindo documentos…";
@@ -702,7 +702,7 @@ function telaPerfil(box){
     : "")
   +(perfil.role==="prestador" ? '<div class="card"><h3>🪪 Passo 2 — Documentos para se candidatar</h3>'
   +(perfil.documents_verified?'<p><span class="selo">✔ documentos verificados</span></p>':"")
-  +'<p class="muted"><b>Seu cadastro já está feito sem documento.</b> Estes documentos são só para o passo 2: se candidatar a uma vaga real. Envie os <b>3</b> abaixo: <b>1) RG ou CNH, 2) selfie, 3) comprovante de residência</b>. '
+  +'<p class="muted"><b>Seu cadastro já está feito sem documento.</b> Estes documentos são só para o passo 2: se candidatar a uma vaga. Envie os <b>3</b> abaixo: <b>1) RG ou CNH, 2) selfie, 3) comprovante de residência</b>. '
   +'Você não precisa esperar a conferência para se candidatar — enviou os 3, já pode. O selo <b>“documentos verificados”</b> só aparece quando os 3 forem conferidos e aprovados. <b>Prazo de aprovação dos documentos: até 48 horas.</b> '
   +'Só a administração vê os arquivos; a empresa vê apenas o selo.</p>'
   +'<div id="meus-docs"><p class="muted">Carregando seus documentos…</p></div>'
@@ -733,7 +733,7 @@ async function carregarMeusDocs(){
       +outros.map(d=>({pending:"⏳ aguardando conferência",verified:"✔ verificado",rejected:"❌ recusado"}[d.status]||d.status)).join(", ")+"</p>";
     const faltam=docsQueFaltamEnviar(docs);
     h+= faltam.length
-      ? '<div class="aviso"><b>Falta enviar: '+faltam.map(i=>esc(i.titulo.replace(/^\d+\) /,""))).join(", ")+'.</b> Seu cadastro continua valendo e você pode ver as vagas. Só a candidatura a vaga real espera os 3 documentos enviados.</div>'
+      ? '<div class="aviso"><b>Falta enviar: '+faltam.map(i=>esc(i.titulo.replace(/^\d+\) /,""))).join(", ")+'.</b> Seu cadastro continua valendo e você pode ver as vagas. Só a candidatura a vaga espera os 3 documentos enviados.</div>'
       : '<div class="ok">✅ <b>Os 3 documentos obrigatórios foram enviados.</b> Você já pode se candidatar, mesmo enquanto a administração confere.</div>';
     box.innerHTML=h;
   } catch(e){ box.innerHTML='<p class="muted">Não consegui carregar seus documentos agora. Recarregue a página.</p>'; }
@@ -1194,7 +1194,7 @@ function duvidasHTML(prefixo){
         "<b>Não.</b> Você não precisa de MEI nem de empresa para se cadastrar e trabalhar pelas diárias.")
     + itemDuvida("Quais documentos são obrigatórios?",
         "<b>No cadastro inicial, nenhum.</b> Primeiro você cria a conta com nome, área, cidade, bairro e foto. "
-        + "Os documentos são o passo 2, só para se candidatar a uma vaga real: <b>1) RG ou CNH, 2) selfie, 3) comprovante de residência</b>, no Perfil. "
+        + "Os documentos são o passo 2, só para se candidatar a uma vaga: <b>1) RG ou CNH, 2) selfie, 3) comprovante de residência</b>, no Perfil. "
         + "Enviou os 3, já pode se candidatar. A aprovação leva <b>até 48 horas</b> e o selo só aparece com os 3 aprovados.")
     + itemDuvida("Como entro e saio do trabalho?",
         "Na diária aprovada, abra <b>“Meu QR de entrada”</b> e mostre para a empresa escanear. No fim, mostre o <b>“Meu QR de saída”</b>. "
@@ -1211,7 +1211,7 @@ function duvidasHTML(prefixo){
     + "<h3>⚡ Geral</h3>"
     + itemDuvida("Como faço meu cadastro?",
         "É grátis. Na abertura, toque em <b>“Sou o prestador”</b> (quero trabalhar) ou <b>“Sou o contratante”</b> (quero contratar), "
-        + "preencha nome, área, cidade, bairro, e-mail, senha e WhatsApp. Prestador: logo depois, envie sua foto no Perfil. Documento só no passo 2, para se candidatar a vaga real.")
+        + "preencha nome, área, cidade, bairro, e-mail, senha e WhatsApp. Prestador: logo depois, envie sua foto no Perfil. Documento só no passo 2, para se candidatar a vaga.")
     + itemDuvida("Esqueci minha senha. E agora?",
         "Toque em <b>“Já tenho conta — Entrar”</b>, digite seu e-mail e toque em <b>“Esqueci minha senha”</b>. "
         + "Chega um link no seu e-mail para trocar a senha. Confira também a caixa de spam.")

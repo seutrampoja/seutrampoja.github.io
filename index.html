@@ -3,59 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3d91">
+<meta name="theme-color" content="#c2185b">
 <title>Trampo Já — Diárias e bicos em todas as áreas</title>
 <meta name="description" content="Trabalhou, recebeu no Pix. Diárias e bicos em todas as áreas.">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--azul:#0b3d91;--azul2:#1266d6;--verde:#0a9d58;--amarelo:#ffd400;--fundo:#eef4fb;--card:#fff;--texto:#14213d;--muted:#5b6b82;--erro:#c62828;--borda:#d7e3f2}
+:root{--azul:#c2185b;--azul2:#c2185b;--rosa:#c2185b;--rosa-vivo:#e91e63;--verde:#067647;--amarelo:#ffd400;--fundo:#fff5f8;--card:#fff;--texto:#21101b;--muted:#6b5563;--erro:#c62828;--borda:#f3d3e0}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto)}
-header{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+header{background:linear-gradient(135deg,#a4134f,var(--rosa-vivo));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .topo{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .logo{width:52px;height:52px;border-radius:14px;background:#fff;color:var(--azul);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;position:relative;flex:0 0 auto}
 .logo span{position:absolute;right:2px;bottom:0;font-size:20px}
 header h1{font-size:24px;margin:0;line-height:1.05}header p{margin:2px 0 0;font-size:13px;opacity:.92}
-.faixa{height:5px;background:linear-gradient(90deg,var(--verde) 0 50%,var(--amarelo) 50% 100%)}
+.faixa{height:5px;background:linear-gradient(90deg,var(--amarelo) 0 50%,var(--verde) 50% 100%)}
 main{max-width:760px;margin:0 auto;padding:16px 14px 96px}
-.card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 1px 4px rgba(11,61,145,.06)}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 1px 4px rgba(194,24,91,.08)}
 h2{font-size:20px;margin:4px 0 10px}h3{font-size:17px;margin:4px 0 8px}
 p{line-height:1.45}.muted{color:var(--muted);font-size:14px}.pequeno{font-size:13px}
 .grande{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:700;cursor:pointer;background:var(--azul2);color:#fff;text-decoration:none;min-height:48px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:14px 18px;font-size:16px;font-weight:700;cursor:pointer;background:var(--azul2);color:#fff;text-decoration:none;min-height:48px}
 button:disabled{opacity:.55}.verde{background:var(--verde)}.amarelo{background:var(--amarelo);color:#3a2f00}
-.cinza{background:#e8eef6;color:var(--azul)}.vermelho{background:var(--erro)}.largo{width:100%}
+.cinza{background:#fdeef4;color:var(--azul)}.vermelho{background:var(--erro)}.largo{width:100%}
 label{display:block;font-weight:700;margin:12px 0 5px;font-size:15px}
-input,select,textarea{width:100%;padding:13px;border:1.5px solid #b9cbe2;border-radius:12px;font-size:16px;background:#fff;color:var(--texto)}
+input,select,textarea{width:100%;padding:13px;border:1.5px solid #e5b8cb;border-radius:14px;font-size:16px;background:#fff;color:var(--texto)}
 textarea{min-height:84px;resize:vertical}
 .vaga{border-left:6px solid var(--verde)}
 .prevista{border:2px dashed #f2d24b;background:#fffdf0}
 .prevista .tag{background:#fff3bf;color:#6b5200}.valor{font-size:24px;font-weight:900;color:var(--azul)}
 .selo{display:inline-block;background:#e6f6ee;color:#067647;border:1px solid #9adbb5;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700}
-.tag{display:inline-block;background:#eaf2fd;color:var(--azul);padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700;margin:2px 2px 2px 0}
+.tag{display:inline-block;background:#fdeef4;color:var(--azul);padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700;margin:2px 2px 2px 0}
 .exig{background:#fff8db;border:1px solid #f2d24b;border-radius:12px;padding:10px 12px;margin:10px 0}
-.aviso{background:#eaf2fd;border:1px solid #b9d2f5;border-radius:12px;padding:12px;margin:12px 0}
+.aviso{background:#fdeef4;border:1px solid #f3b8d0;border-radius:12px;padding:12px;margin:12px 0}
 .erro{background:#fdecec;border:1px solid #f3b3b3;color:#7a1010;border-radius:12px;padding:12px;margin:12px 0}
 .ok{background:#e6f6ee;border:1px solid #9adbb5;border-radius:12px;padding:12px;margin:12px 0}
 nav.baixo{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 nav.baixo button{flex:1;background:none;color:var(--muted);border-radius:0;font-size:13px;flex-direction:column;gap:1px;padding:8px 2px;min-height:58px}
-nav.baixo button.ativo{color:var(--azul)}nav.baixo b{font-size:20px;line-height:1}
+nav.baixo button.ativo{color:var(--rosa);box-shadow:inset 0 3px 0 var(--rosa)}nav.baixo b{font-size:20px;line-height:1}
 .linha{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.linha button{flex:1}
-.oculto{display:none!important}.chat{max-height:46vh;overflow:auto;border:1px solid var(--borda);border-radius:12px;padding:10px;background:#f7faff}
+.oculto{display:none!important}.chat{max-height:46vh;overflow:auto;border:1px solid var(--borda);border-radius:12px;padding:10px;background:#fff7fa}
 .msg{max-width:85%;padding:9px 12px;border-radius:14px;margin:6px 0;background:#fff;border:1px solid var(--borda);clear:both}
 .msg.eu{float:right;background:#dcf2e4}.msg small{display:block;color:var(--muted);margin-top:3px}
-.codigo{word-break:break-all;background:#0f1f3d;color:#fff;border-radius:12px;padding:12px;font-size:13px}
-.qr-img{display:block;width:min(320px,85vw);height:auto;margin:12px auto;border:6px solid #fff;border-radius:16px;box-shadow:0 2px 12px rgba(11,61,145,.18);background:#fff}
-.qr-codigo{font-size:20px;font-weight:800;word-break:break-all;text-align:center;background:#eaf2fd;border:2px dashed var(--azul2);border-radius:12px;padding:14px}
+.codigo{word-break:break-all;background:#4a0e2e;color:#fff;border-radius:12px;padding:12px;font-size:13px}
+.qr-img{display:block;width:min(320px,85vw);height:auto;margin:12px auto;border:6px solid #fff;border-radius:16px;box-shadow:0 2px 12px rgba(194,24,91,.18);background:#fff}
+.qr-codigo{font-size:20px;font-weight:800;word-break:break-all;text-align:center;background:#fdeef4;border:2px dashed var(--azul2);border-radius:12px;padding:14px}
 #qr-video{width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:cover}
 .foto-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--azul);color:#fff;font-weight:900;overflow:hidden;flex:0 0 auto;vertical-align:middle}
 .foto-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .foto-wrap.pequena{width:52px;height:52px;font-size:20px}
 .foto-wrap.media{width:72px;height:72px;font-size:26px}
-.foto-wrap.grande{width:min(88vw,340px);height:min(88vw,340px);font-size:110px;border:5px solid var(--amarelo);box-shadow:0 4px 18px rgba(11,61,145,.25)}
+.foto-wrap.grande{width:min(88vw,340px);height:min(88vw,340px);font-size:110px;border:5px solid var(--amarelo);box-shadow:0 4px 18px rgba(194,24,91,.25)}
 .identidade{text-align:center;padding:8px 0 4px}
 .conferir-rosto{display:flex;gap:10px;align-items:flex-start;background:#fff8db;border:2px solid #f2d24b;border-radius:12px;padding:14px;margin:12px 0;font-weight:700;line-height:1.4}
 .conferir-rosto input{width:26px;height:26px;flex:0 0 auto;margin-top:2px}
-.faq details{border:1.5px solid var(--borda);border-radius:12px;margin:8px 0;background:#f7faff;overflow:hidden}
+.faq details{border:1.5px solid var(--borda);border-radius:12px;margin:8px 0;background:#fff7fa;overflow:hidden}
 .faq summary{cursor:pointer;font-weight:800;font-size:16px;line-height:1.35;padding:15px 14px;list-style:none}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"＋";float:right;color:var(--azul2);font-size:20px;line-height:1}
@@ -63,7 +63,7 @@ nav.baixo button.ativo{color:var(--azul)}nav.baixo b{font-size:20px;line-height:
 .faq details p{margin:0;padding:0 14px 15px;line-height:1.5}
 .faq h3{margin-top:18px}
 .notas{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
-.notas button{font-size:24px;padding:14px 0;background:#e8eef6;color:var(--azul);border:2px solid transparent}
+.notas button{font-size:24px;padding:14px 0;background:#fdeef4;color:var(--azul);border:2px solid transparent}
 .notas button.sel{background:var(--amarelo);border-color:var(--azul);color:#3a2f00}
 .banco-linha{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--borda)}
 .banco-linha:last-child{border-bottom:0}.banco-linha b{font-size:16px}.banco-linha button{flex:0 0 auto;padding:10px 13px;font-size:14px;min-height:44px}
@@ -72,6 +72,21 @@ nav.baixo button.ativo{color:var(--azul)}nav.baixo b{font-size:20px;line-height:
 footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 10px 22px}
 footer a{display:inline-block;margin-top:8px;color:var(--azul);font-weight:700;font-size:15px;text-decoration:none}
 footer a:active{text-decoration:underline}
+.anuncio{border:2px solid var(--verde);background:linear-gradient(135deg,#e6f6ee,#fff8db);text-align:center}
+.anuncio h2{font-size:23px}.anuncio .selo-gratis{display:inline-block;background:var(--verde);color:#fff;font-weight:900;padding:5px 12px;border-radius:999px}
+.demo{border:2px solid var(--amarelo);background:linear-gradient(180deg,#fffdf0,#fff)}
+.demo-selo{display:inline-block;background:var(--amarelo);color:#3a2f00;font-weight:900;font-size:12px;letter-spacing:.06em;padding:4px 10px;border-radius:999px}
+.demo-abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.demo-abas button{background:#fdeef4;color:var(--azul);font-size:15px}
+.demo-abas button.ativo{background:var(--azul);color:#fff}
+.demo-tela{background:#fff7fa;border:1.5px dashed #e5b8cb;border-radius:14px;padding:16px;text-align:center;min-height:190px}
+.demo-icone{font-size:52px;line-height:1.1}
+.demo-tela h3{font-size:19px;margin:8px 0 6px}
+.demo-pontos{text-align:center;font-size:18px;letter-spacing:6px;color:#e5b8cb;margin:10px 0 2px}
+.demo-pontos .on{color:var(--verde)}
+.vivo{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--azul)}
+.vivo .ponto{width:11px;height:11px;border-radius:50%;background:var(--verde);flex:0 0 auto;animation:pulsa 1.6s infinite}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(10,157,88,.45)}70%{box-shadow:0 0 0 9px rgba(10,157,88,0)}100%{box-shadow:0 0 0 0 rgba(10,157,88,0)}}
 @media(max-width:430px){.grande{grid-template-columns:1fr}}
 </style>
 </head>
@@ -83,24 +98,37 @@ footer a:active{text-decoration:underline}
 <main>
 <div id="mensagem"></div>
 <section id="tela-inicio">
-  <div class="card">
-    <h2>Trabalhou, recebeu no Pix. ⚡</h2>
-    <p class="muted">Diárias e bicos no Rio de Janeiro.</p><button class="amarelo largo" style="font-size:21px;padding:18px 14px;margin:12px 0 6px;box-shadow:0 8px 20px rgba(255,212,0,.45);border:2px solid #e6b800" onclick="document.querySelector('.grande').scrollIntoView({behavior:'smooth',block:'center'})">✨ Cadastre-se grátis</button><p class="muted" style="text-align:center;margin:6px 0 14px">Sem mensalidade • escolha abaixo: prestador ou contratante</p>
+  <div class="card" style="text-align:center;padding:22px 16px">
+    <h2 style="font-size:26px;margin:0 0 6px">Trabalhou, recebeu no Pix. ⚡</h2>
+    <p class="muted" style="margin:0 0 16px">Diárias e bicos no Rio de Janeiro. <b>Cadastro grátis.</b></p>
     <div class="grande">
-      <button class="verde" onclick="abrirCadastro('prestador')">🙋 Prestador<br><small>quero trabalhar</small></button>
-      <button onclick="abrirCadastro('anunciante')">🏢 Contratante<br><small>quero contratar</small></button>
-      <button class="cinza" onclick="abrirLogin()">🛠️ Administrador<br><small>entrar</small></button>
-      <button class="cinza" onclick="verVagas()">💼 Vagas abertas<br><small>ver vagas</small></button>
+      <button class="verde" style="font-size:18px;padding:18px" onclick="abrirCadastro('prestador')">🙋 Quero trabalhar</button>
+      <button style="font-size:18px;padding:18px" onclick="abrirCadastro('anunciante')">🏢 Quero contratar</button>
     </div>
+    <p class="vivo" id="contador-vivo" style="display:none;justify-content:center;margin:14px 0 0"><span class="ponto"></span><span id="contador-vivo-texto"></span></p>
     <div class="linha"><button class="cinza" onclick="abrirLogin()">Já tenho conta — Entrar</button></div>
+    <p class="pequeno muted" style="margin:10px 0 0">Empresa anuncia grátis e só paga ao publicar. Prestador sem documento no cadastro.</p>
   </div>
-  <div class="card" id="vagas-card"><h2>💼 Vagas abertas</h2><div id="vagas-publicas"><p class="muted">Carregando vagas…</p></div><div class="ok"><h3>🎉 100% GRÁTIS</h3><p>Anuncie suas vagas sem pagar nada. Faça seu cadastro grátis e publique sua vaga para receber candidatos.</p><button class="verde largo" onclick="abrirCadastro('anunciante')">✨ Faça seu cadastro grátis</button></div><div class="card prevista"><span class="tag">👀 Exemplo ilustrativo — não é uma vaga aberta</span><h3>Garçom para evento (demonstração)</h3><p class="muted">É assim que uma vaga aparece aqui: função, local, data, horário e valor da diária.</p><p class="valor">R$ 180 <small>/diária</small></p><p class="pequeno muted">Exemplo ilustrativo para demonstração. Não é uma vaga aberta e não recebe candidaturas.</p></div></div>
-  <div class="card"><h3>Como funciona</h3>
-    <ol class="passos">
-      <li>A empresa publica a diária.</li>
-      <li>O trabalhador se candidata e a empresa aprova.</li>
-      <li>Trabalhou, recebeu a diária integral no Pix.</li>
-    </ol>
+  <div class="card" id="vagas-card"><h2>💼 Vagas abertas</h2><div id="vagas-publicas"><p class="muted">Carregando vagas…</p></div></div>
+  <div class="card" style="padding:14px 16px">
+    <h2 style="font-size:17px">Como funciona</h2>
+    <p style="margin:6px 0">1️⃣ Cadastre-se grátis &nbsp;·&nbsp; 2️⃣ Candidate-se ou publique &nbsp;·&nbsp; 3️⃣ QR na entrada/saída, Pix integral</p>
+    <div class="linha"><button class="cinza" onclick="abrirDemonstracao()">▶ Ver demonstração rápida</button></div>
+  </div>
+  <div class="card demo oculto" id="demonstracao">
+    <span class="demo-selo">DEMONSTRAÇÃO</span>
+    <h2>Veja como funciona, passo a passo ▶</h2>
+    <p class="muted">Exemplo para entender o caminho. <b>Não é vaga aberta</b> e não tem candidatura aqui.</p>
+    <div class="demo-abas">
+      <button id="demo-aba-prestador" class="ativo" onclick="trocarDemo('prestador')">🙋 Sou prestador</button>
+      <button id="demo-aba-contratante" onclick="trocarDemo('contratante')">🏢 Sou contratante</button>
+    </div>
+    <div class="demo-tela" id="demo-tela" aria-live="polite"></div>
+    <div class="demo-pontos" id="demo-pontos"></div>
+    <div class="linha">
+      <button class="cinza" id="demo-voltar" onclick="passoDemo(-1)">← Voltar</button>
+      <button class="verde" id="demo-avancar" onclick="passoDemo(1)">Próximo passo →</button>
+    </div>
   </div>
   <div class="atalhos">
     <button onclick="abrirDuvidas()">❓ Dúvidas</button>
@@ -146,7 +174,7 @@ footer a:active{text-decoration:underline}
 <section id="tela-app" class="oculto"><div id="app-conteudo"></div></section>
 <footer>Trampo Já • Diárias e bicos em todas as áreas ⚡<br><a href="https://www.instagram.com/seutrampojaoficial" target="_blank" rel="noopener">📷 @seutrampojaoficial no Instagram</a></footer>
 </main>
-<nav class="baixo" id="nav" style="display:none"></nav>
+<nav class="baixo" id="nav"><button class="ativo" onclick="voltarInicio()"><b>🏠</b>Início</button><button onclick="verVagas()"><b>💼</b>Vagas</button><button onclick="abrirCadastro('prestador')"><b>🙋</b>Trabalhar</button><button onclick="abrirCadastro('anunciante')"><b>🏢</b>Contratar</button><button onclick="abrirLogin()"><b>👤</b>Entrar</button></nav>
 <script>
 "use strict";
 const SUPABASE_URL = "https://txpwwbqrvvmyqxklrwqh.supabase.co";
@@ -248,7 +276,7 @@ async function renovarSePreciso(){
 }
 function mostrar(tela){
   ["tela-inicio","tela-auth","tela-app"].forEach(id => $(id).classList.toggle("oculto", id !== tela));
-  $("nav").style.display = tela === "tela-app" ? "flex" : "none";
+  $("nav").style.display = tela === "tela-auth" ? "none" : "flex";
 }
 function opcoesArea(sel){ return AREAS.map(a => '<option '+(a===sel?"selected":"")+'>'+esc(a)+"</option>").join(""); }
 function campoArea(prefixo, sel, outro){
@@ -319,8 +347,7 @@ async function interessePrevisto(area, rotulo){
 }
 // ---------- Vagas públicas ----------
 function cartaoVaga(v, logado){
-  return '<div class="card vaga"><div class="valor">'+moeda(v.daily_value)+' <small class="muted">/ diária</small></div>'
-  + "<h3>"+esc(v.title)+"</h3>"
+  return '<div class="card vaga"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h3 style="font-size:19px;margin:0">'+esc(v.title)+'</h3><div class="valor" style="white-space:nowrap">'+moeda(v.daily_value)+'</div></div>'
   + '<span class="tag">'+esc(areaTxt(v))+'</span><span class="tag">📅 '+dataBR(v.work_date)+"</span>"
   + (v.start_time ? '<span class="tag">🕐 '+esc(String(v.start_time).slice(0,5))+(v.end_time?" às "+esc(String(v.end_time).slice(0,5)):"")+"</span>" : "")
   + '<span class="tag">👥 '+v.slots+" vaga(s)</span>"
@@ -334,13 +361,66 @@ function cartaoVaga(v, logado){
   + "</div>";
 }
 function verVagas(){ const el=$("vagas-card"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }
+// ---------- Demonstração (exemplo ilustrativo, nunca vaga/candidatura) ----------
+const DEMO={
+  prestador:[
+    {icone:"🙋",titulo:"1. Você cria sua conta grátis",texto:"Nome, área, cidade, bairro, e-mail, senha e WhatsApp. <b>Sem documento no começo</b> — documento só quando você se candidatar a uma vaga."},
+    {icone:"💼",titulo:"2. Você vê a vaga e se candidata",texto:"Na lista de <b>Vagas abertas</b> você vê valor da diária, dia, horário, bairro e o que a empresa precisa. Gostou? Toque em <b>“Quero essa diária”</b>."},
+    {icone:"✅",titulo:"3. A empresa aprova você",texto:"Aprovado, você recebe o endereço exato e fala com a empresa <b>pelo chat do aplicativo</b> — seu telefone continua escondido."},
+    {icone:"📱",titulo:"4. No dia, QR na entrada e na saída",texto:"Você mostra seu QR e a empresa confere sua foto. Terminou, check-out confirmado dos dois lados. <b>Sem trabalho, sem cobrança para ninguém.</b>"},
+    {icone:"💸",titulo:"5. Trabalhou, recebeu no Pix",texto:"A diária é <b>integral, sem desconto</b>: o Pix cai em <b>até 2 horas</b> após a solicitação. Exemplo de conta: diária de R$ 150,00 = você recebe R$ 150,00."}
+  ],
+  contratante:[
+    {icone:"🏢",titulo:"1. Você cria a conta da empresa grátis",texto:"Cadastro grátis. Você só paga quando publicar uma diária de verdade — nada de mensalidade para conhecer."},
+    {icone:"📝",titulo:"2. Você publica a diária",texto:"Área, dia, horário, bairro, valor e o que a pessoa precisa ter. Antes de aprovar alguém, <b>seu nome, telefone e endereço ficam escondidos</b>."},
+    {icone:"💳",titulo:"3. Você paga antes, com segurança",texto:"Ao publicar: diária + 10% + R$ 5,00 por vaga, no Pix. Exemplo: diária de R$ 150,00 = R$ 150,00 + R$ 15,00 + R$ 5,00 = <b>R$ 170,00</b>. A vaga só entra no ar após a conferência do pagamento."},
+    {icone:"🙋",titulo:"4. Você escolhe quem aprovar",texto:"Veja os candidatos, o selo de documentos verificados e a nota de quem já trabalhou. Você aprova só quem servir — e conversa pelo chat interno."},
+    {icone:"⚡",titulo:"5. QR confirma, Pix resolve",texto:"Check-in e check-out por QR com foto. O trabalhador recebe a diária integral no Pix e vocês se avaliam. <b>Se não houver trabalho, devolvemos tudo</b> (diária + 10% + R$ 5,00)."}
+  ]
+};
+let demoLado="prestador", demoPasso=0;
+function desenharDemo(){
+  const passos=DEMO[demoLado], p=passos[demoPasso];
+  $("demo-tela").innerHTML='<div class="demo-icone">'+p.icone+'</div><h3>'+p.titulo+'</h3><p>'+p.texto+'</p>'
+    +'<p class="muted pequeno">Exemplo ilustrativo — não é uma vaga aberta.</p>';
+  $("demo-pontos").innerHTML=passos.map((_,i)=>'<span class="'+(i===demoPasso?"on":"")+'">●</span>').join("");
+  $("demo-voltar").disabled=demoPasso===0;
+  $("demo-avancar").textContent=demoPasso===passos.length-1
+    ? (demoLado==="prestador" ? "🙋 Criar minha conta grátis" : "🏢 Criar conta da empresa")
+    : "Próximo passo →";
+  $("demo-aba-prestador").classList.toggle("ativo",demoLado==="prestador");
+  $("demo-aba-contratante").classList.toggle("ativo",demoLado==="contratante");
+}
+function trocarDemo(lado){ demoLado=lado; demoPasso=0; desenharDemo(); }
+function passoDemo(d){
+  const passos=DEMO[demoLado];
+  if(d>0 && demoPasso===passos.length-1){ abrirCadastro(demoLado==="prestador"?"prestador":"anunciante"); return; }
+  demoPasso=Math.min(passos.length-1,Math.max(0,demoPasso+d)); desenharDemo();
+}
+function abrirDemonstracao(){ const el=$("demonstracao"); if(el){ el.classList.remove("oculto"); desenharDemo(); el.scrollIntoView({behavior:"smooth",block:"start"}); } }
+// Contador de prova de vida: só número vindo do get_public_jobs (mesma fonte da lista).
+// Sem resposta/sem vaga, nada de número inventado: linha some ou diz a verdade.
+function atualizarContadorVivo(vagas){
+  const linha=$("contador-vivo"), texto=$("contador-vivo-texto");
+  if(!linha||!texto) return;
+  if(Array.isArray(vagas) && vagas.length>0){
+    texto.textContent=vagas.length+(vagas.length===1?" vaga aberta agora":" vagas abertas agora")+" — confira abaixo 👇";
+    linha.style.display="flex";
+  } else if(Array.isArray(vagas)){
+    texto.textContent="Estamos abrindo novas vagas. Faça seu cadastro grátis e volte daqui a pouco: novas vagas diariamente, após conferência.";
+    linha.style.display="flex";
+  } else {
+    linha.style.display="none";
+  }
+}
 async function carregarVagasPublicas(){
   const box = $("vagas-publicas");
   try {
     const vagas = await rpc("get_public_jobs");
+    atualizarContadorVivo(vagas);
     box.innerHTML = vagas && vagas.length ? vagas.map(v=>cartaoVaga(v,false)).join("")
-      : '<p class="muted">Estamos abrindo novas vagas. Faça seu cadastro grátis e volte daqui a pouco — novas vagas entram diariamente, após conferência. ⚡</p>';
-  } catch(e){ box.innerHTML = '<p class="muted">Não consegui carregar as vagas agora. Toque para tentar de novo.</p><button class="cinza largo" onclick="carregarVagasPublicas()">Tentar de novo</button>'; }
+      : '<p class="muted">Estamos abrindo novas vagas. Faça seu cadastro grátis e volte daqui a pouco: novas vagas diariamente, após conferência. ⚡</p>';
+  } catch(e){ atualizarContadorVivo(null); box.innerHTML = '<p class="muted">Não consegui carregar as vagas agora. Toque para tentar de novo.</p><button class="cinza largo" onclick="carregarVagasPublicas()">Tentar de novo</button>'; }
 }
 // ---------- Cadastro / login ----------
 function abrirCadastro(papel, areaPre, rotuloInteresse){
@@ -400,7 +480,8 @@ async function sair(){
   try { await api("/auth/v1/logout",{method:"POST"}); } catch(e){}
   salvarSessao(null); perfil=null; voltarInicio(); msg("Você saiu. Até logo! 👋","ok");
 }
-function voltarInicio(){ mostrar("tela-inicio"); carregarVagasPublicas(); }
+function navVisitante(){ $("nav").innerHTML='<button class="ativo" onclick="voltarInicio()"><b>🏠</b>Início</button><button onclick="verVagas()"><b>💼</b>Vagas</button><button onclick="abrirCadastro(\'prestador\')"><b>🙋</b>Trabalhar</button><button onclick="abrirCadastro(\'anunciante\')"><b>🏢</b>Contratar</button><button onclick="abrirLogin()"><b>👤</b>Entrar</button>'; }
+function voltarInicio(){ navVisitante(); mostrar("tela-inicio"); carregarVagasPublicas(); }
 async function carregarPerfil(){
   const uid = sessao && sessao.user && sessao.user.id;
   if(!uid) return null;
@@ -461,7 +542,7 @@ async function telaVagas(box){
   const vagas = await rpc("get_public_jobs");
   box.innerHTML = cabecalho() + "<h2>💼 Vagas abertas</h2>"
     + (vagas && vagas.length ? vagas.map(v=>cartaoVaga(v,true)).join("")
-       : '<div class="card"><p class="muted">Estamos abrindo novas vagas. Faça seu cadastro grátis e volte daqui a pouco — novas vagas entram diariamente, após conferência. ⚡</p></div>')
+       : '<div class="card"><p class="muted">Estamos abrindo novas vagas. Faça seu cadastro grátis e volte daqui a pouco: novas vagas diariamente, após conferência. ⚡</p></div>')
 }
 async function candidatar(jobId, btn){
   btn.disabled=true; btn.textContent="Conferindo documentos…";
@@ -733,7 +814,7 @@ async function carregarMeusDocs(){
       +outros.map(d=>({pending:"⏳ aguardando conferência",verified:"✔ verificado",rejected:"❌ recusado"}[d.status]||d.status)).join(", ")+"</p>";
     const faltam=docsQueFaltamEnviar(docs);
     h+= faltam.length
-      ? '<div class="aviso"><b>Falta enviar: '+faltam.map(i=>esc(i.titulo.replace(/^\d+\) /,""))).join(", ")+'.</b> Seu cadastro continua valendo e você pode ver as vagas. Só a candidatura a vaga espera os 3 documentos enviados.</div>'
+      ? '<div class="aviso"><b>Falta enviar: '+faltam.map(i=>esc(i.titulo.replace(/^\d+\) /,""))).join(", ")+'.</b> Seu cadastro continua valendo e você pode ver as vagas. Só a candidatura a uma vaga espera os 3 documentos enviados.</div>'
       : '<div class="ok">✅ <b>Os 3 documentos obrigatórios foram enviados.</b> Você já pode se candidatar, mesmo enquanto a administração confere.</div>';
     box.innerHTML=h;
   } catch(e){ box.innerHTML='<p class="muted">Não consegui carregar seus documentos agora. Recarregue a página.</p>'; }
@@ -1211,7 +1292,7 @@ function duvidasHTML(prefixo){
     + "<h3>⚡ Geral</h3>"
     + itemDuvida("Como faço meu cadastro?",
         "É grátis. Na abertura, toque em <b>“Sou o prestador”</b> (quero trabalhar) ou <b>“Sou o contratante”</b> (quero contratar), "
-        + "preencha nome, área, cidade, bairro, e-mail, senha e WhatsApp. Prestador: logo depois, envie sua foto no Perfil. Documento só no passo 2, para se candidatar a vaga.")
+        + "preencha nome, área, cidade, bairro, e-mail, senha e WhatsApp. Prestador: logo depois, envie sua foto no Perfil. Documento só no passo 2, para se candidatar a uma vaga.")
     + itemDuvida("Esqueci minha senha. E agora?",
         "Toque em <b>“Já tenho conta — Entrar”</b>, digite seu e-mail e toque em <b>“Esqueci minha senha”</b>. "
         + "Chega um link no seu e-mail para trocar a senha. Confira também a caixa de spam.")
@@ -1486,6 +1567,7 @@ async function resolverTicket(id, btn){ btn.disabled=true;
   } catch(e){ msg(erroSimples(e),"erro"); btn.disabled=false; } }
 // ---------- Início ----------
 $("duvidas-publicas").innerHTML = duvidasHTML("duv-publica");
+desenharDemo();
 (async function iniciar(){
   if(location.hash === "#duvidas" && !qrPendente){
     if(sessao && sessao.user){ try { await entrarNoApp(); return; } catch(e){} }

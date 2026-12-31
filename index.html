@@ -112,7 +112,7 @@ footer a:active{text-decoration:underline}
     </div>
     <p class="vivo" id="contador-vivo" style="display:none;justify-content:center;margin:14px 0 0"><span class="ponto"></span><span id="contador-vivo-texto"></span></p>
     <div class="linha"><button class="cinza" onclick="abrirLogin()">Já tenho conta — Entrar</button></div>
-    <p class="confianca"><span>✓ Cadastro grátis</span><span>✓ Pix integral, sem desconto</span><span>✓ Sem trabalho, estorno total</span></p>
+    <p class="confianca"><span>✓ Anúncio grátis</span><span>✓ Cadastro grátis</span><span>✓ Pix integral, sem desconto</span><span>✓ Sem trabalho, sem cobrança</span></p>
   </div>
   <div class="card" style="padding:14px 16px 8px">
     <h2 style="font-size:17px;margin:0 0 4px">O que você procura? 👇</h2>
@@ -131,7 +131,7 @@ footer a:active{text-decoration:underline}
   <div class="card" id="vagas-card"><h2>💼 Vagas abertas</h2><div id="vagas-publicas"><p class="muted">Carregando vagas…</p></div></div>
   <div class="card" style="padding:14px 16px">
     <h2 style="font-size:17px">Como funciona</h2>
-    <p style="margin:6px 0">1️⃣ Cadastre-se grátis &nbsp;·&nbsp; 2️⃣ Candidate-se ou publique &nbsp;·&nbsp; 3️⃣ QR na entrada/saída, Pix integral</p>
+    <p style="margin:6px 0">1️⃣ Empresa anuncia grátis &nbsp;·&nbsp; 2️⃣ Prestador se cadastra grátis &nbsp;·&nbsp; 3️⃣ Match, serviço concluído, Pix na conta</p>
     <div class="linha"><button class="cinza" onclick="abrirDemonstracao()">▶ Ver demonstração rápida</button></div>
   </div>
   <div class="card demo oculto" id="demonstracao">
@@ -391,11 +391,11 @@ const DEMO={
     {icone:"💸",titulo:"5. Trabalhou, recebeu no Pix",texto:"A diária é <b>integral, sem desconto</b>: o Pix cai em <b>até 2 horas</b> após a solicitação. Exemplo de conta: diária de R$ 150,00 = você recebe R$ 150,00."}
   ],
   contratante:[
-    {icone:"🏢",titulo:"1. Você cria a conta da empresa grátis",texto:"Cadastro grátis. Você só paga quando publicar uma diária de verdade — nada de mensalidade para conhecer."},
-    {icone:"📝",titulo:"2. Você publica a diária",texto:"Área, dia, horário, bairro, valor e o que a pessoa precisa ter. Antes de aprovar alguém, <b>seu nome, telefone e endereço ficam escondidos</b>."},
-    {icone:"💳",titulo:"3. Você paga antes, com segurança",texto:"Ao publicar: diária + 10% + R$ 5,00 por vaga, no Pix. Exemplo: diária de R$ 150,00 = R$ 150,00 + R$ 15,00 + R$ 5,00 = <b>R$ 170,00</b>. A vaga só entra no ar após a conferência do pagamento."},
-    {icone:"🙋",titulo:"4. Você escolhe quem aprovar",texto:"Veja os candidatos, o selo de documentos verificados e a nota de quem já trabalhou. Você aprova só quem servir — e conversa pelo chat interno."},
-    {icone:"⚡",titulo:"5. QR confirma, Pix resolve",texto:"Check-in e check-out por QR com foto. O trabalhador recebe a diária integral no Pix e vocês se avaliam. <b>Se não houver trabalho, devolvemos tudo</b> (diária + 10% + R$ 5,00)."}
+    {icone:"🏢",titulo:"1. Você cria a conta da empresa grátis",texto:"<b>Empresa anuncia grátis</b> e prestador se cadastra grátis — nada de mensalidade para conhecer."},
+    {icone:"📝",titulo:"2. Você anuncia a diária grátis",texto:"Área, dia, horário, bairro, valor e o que a pessoa precisa ter. Antes de aprovar alguém, <b>seu nome, telefone e endereço ficam escondidos</b>."},
+    {icone:"🙋",titulo:"3. Os candidatos chegam",texto:"Prestadores cadastrados grátis veem sua vaga e se candidatam. Você vê o selo de documentos verificados e a nota de quem já trabalhou."},
+    {icone:"✅",titulo:"4. Você dá match em quem servir",texto:"Você aprova só quem servir para a diária — esse é o <b>match</b> — e conversa pelo chat interno do aplicativo."},
+    {icone:"⚡",titulo:"5. Serviço concluído, Pix na conta",texto:"Check-in e check-out por QR com foto. Serviço concluído, o trabalhador recebe a diária integral no Pix e vocês se avaliam. <b>Se não houver trabalho, sem cobrança</b> — o suporte resolve com você."}
   ]
 };
 let demoLado="prestador", demoPasso=0;
@@ -1267,15 +1267,15 @@ function duvidasHTML(prefixo){
   let h = "<h2>❓ Dúvidas</h2>"
     + '<p class="muted">Toque numa pergunta para ver a resposta. É rapidinho. 🙂</p>'
     + "<h3>🏢 Para a empresa / contratante</h3>"
-    + itemDuvida("Quanto custa contratar?",
-        "Você paga <b>a diária + 10% + R$ 5,00 por vaga</b>. Exemplo: diária de R$ 150,00 = <b>R$ 170,00 no total</b>. "
-        + "<b>Sem mensalidade.</b> O trabalhador recebe os R$ 150,00 inteiros, sem desconto.")
-    + itemDuvida("Quando eu pago?",
-        "Ao publicar a vaga, pelo Pix. A vaga só abre para candidatos <b>depois que a administração confere que o Pix caiu</b>. "
-        + "Aprovar um candidato não cobra de novo.")
+    + itemDuvida("Anunciar vaga é grátis?",
+        "Sim. <b>A empresa anuncia grátis</b> e o prestador se cadastra grátis, <b>sem mensalidade</b>. "
+        + "Você publica a diária, recebe candidatos e dá match com quem servir. Serviço concluído, Pix na conta do trabalhador, com a diária integral e sem desconto.")
+    + itemDuvida("Como funciona depois do anúncio?",
+        "Os prestadores se candidatam, você vê o selo de documentos verificados e a nota de cada um, e aprova só quem servir — esse é o <b>match</b>. "
+        + "A conversa é pelo chat interno. No dia, QR na entrada e na saída; serviço concluído, Pix na conta.")
     + itemDuvida("E se ninguém aparecer, ou o trabalhador faltar?",
-        "<b>Devolve tudo.</b> Sem trabalho, a gente não fica com nada de ninguém: você recebe de volta <b>a diária + os 10% + os R$ 5,00</b>. "
-        + "Fale com o suporte pelo formulário no fim desta página ou pelo e-mail <b>seutrampojaoficial@gmail.com</b>.")
+        "<b>Sem trabalho, sem cobrança.</b> Se ninguém aparecer ou o trabalhador faltar, fale com o suporte pelo formulário no fim desta página "
+        + "ou pelo e-mail <b>seutrampojaoficial@gmail.com</b> que a gente resolve com você.")
     + itemDuvida("Como sei quem chegou?",
         "O trabalhador mostra o <b>QR de entrada</b> e, no fim, o <b>QR de saída</b>. Você escaneia com a câmera, vê a <b>foto bem grande</b>, "
         + "confere se é o mesmo rosto, marca a conferência e confirma. Os horários ficam registrados.")
@@ -1287,7 +1287,7 @@ function duvidasHTML(prefixo){
         + "o limite é de <b>8 diárias por mês</b> entre a mesma empresa e o mesmo trabalhador.")
     + "<h3>🙋 Para o trabalhador / prestador</h3>"
     + itemDuvida("Quanto eu recebo?",
-        "A <b>diária integral, sem desconto</b>. A taxa do Trampo Já quem paga é a empresa, não você.")
+        "A <b>diária integral, sem desconto</b>. Serviço concluído, Pix na sua conta.")
     + itemDuvida("Quando eu recebo?",
         "Depois que a empresa confirma sua <b>saída pelo QR</b>, toque em <b>“Solicitar meu Pix”</b> no aplicativo. "
         + "A administração paga no seu <b>Pix principal</b>, cadastrado no Perfil, na área 🏦 Recebimento. <b>O Pix cai em até 2 horas após a solicitação.</b>")

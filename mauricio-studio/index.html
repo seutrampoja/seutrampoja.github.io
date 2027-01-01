@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Maurício Studio — Mini site por R$ 99,99 só até amanhã</title>
-<meta name="description" content="Campanha de Ano Novo da Maurício Studio: mini site sofisticado de R$ 297,00 por R$ 99,99 só até 02/01/2027. Serviços, preços, agendamento pelo WhatsApp e mapa. Veja a prévia antes de pagar.">
+<title>Maurício Studio — Mini site por R$ 99,99 só até amanhã</title>
+<meta name="description" content="Campanha de Ano Novo da Maurício Studio: mini site sofisticado de R$ 297,00 por R$ 99,99 só até 02/01/2027. Serviços, preços, agendamento pelo WhatsApp e mapa. Veja a prévia antes de pagar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -72,7 +72,7 @@
   .hero .sub strong{color:var(--ink)}
   .price-anchor{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:26px;padding-top:24px;border-top:1px solid var(--line);font-size:1.02rem}
   .price-anchor s{color:var(--muted)}
-  .price-anchor strong{font-family:"Marcellus",serif;font-weight:400;font-size:2.15rem;line-height:1}
+  .price-anchor strong{font-family:"Marcellus",serif;font-weight:400;font-size:2.15rem;line-height:1;white-space:nowrap}
   .price-anchor .save{background:var(--gold-soft);color:var(--gold);font-weight:800;font-size:.85rem;padding:6px 13px;border-radius:999px;border:1px solid var(--gold)}
   .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:56px;padding:15px 30px;border-radius:999px;font-weight:800;font-size:1rem;text-decoration:none;border:0;cursor:pointer;font-family:inherit;letter-spacing:.01em;transition:transform .15s ease,background .2s}
@@ -202,7 +202,7 @@
   @media (min-width:820px){ .price-card{grid-template-columns:1fr 1fr;align-items:center;padding:50px 54px} }
   .price-card .from{color:var(--gold);font-weight:800;font-size:.8rem;letter-spacing:.24em;text-transform:uppercase}
   .price-card .was{color:var(--muted);font-weight:600;font-size:1.08rem;margin-top:14px}
-  .price-card .amount{font-family:"Marcellus",serif;font-size:clamp(3.4rem,9vw,4.8rem);line-height:1.05}
+  .price-card .amount{font-family:"Marcellus",serif;font-size:clamp(3.4rem,9vw,4.8rem);line-height:1.05;white-space:nowrap}
   .price-card .amount small{font-size:1.4rem}
   .deadline-note{font-weight:700;margin-top:12px}
   .deadline-note b{color:var(--gold);font-variant-numeric:tabular-nums}
@@ -305,7 +305,7 @@
 <body>
 <div class="campaign-bar" role="region" aria-label="Campanha de Ano Novo">
   <div class="campaign-inner">
-    <p class="campaign-msg" data-expired="A Campanha de Ano Novo terminou. Mini site a partir de R$ 297,00.">Campanha de Ano Novo: mini site de <span class="old">R$ 297,00</span> por <span class="new">R$ 99,99</span> — só até amanhã, 02/01</p>
+    <p class="campaign-msg" data-expired="A Campanha de Ano Novo terminou. Mini site a partir de R$ 297,00.">Campanha de Ano Novo: mini site de <span class="old">R$ 297,00</span> por <span class="new">R$ 99,99</span> — só até amanhã, 02/01</p>
     <span class="countdown" data-expired-hide>Termina em <b data-countdown>…</b></span>
   </div>
 </div>
@@ -313,7 +313,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="mark" aria-hidden="true">R</span>
+      <span class="mark" aria-hidden="true">M</span>
       <span><span class="name">Maurício Studio</span><small>Sites · Apps · Mini sites</small></span>
     </div>
     <a class="top-cta" href="https://instagram.com/estudiomauricio" target="_blank" rel="noopener">@estudiomauricio</a>
@@ -322,21 +322,21 @@
   <!-- HERO -->
   <div class="hero">
     <div>
-      <span class="eyebrow" data-expired="Mini site a partir de R$ 297,00">Campanha de Ano Novo · só até amanhã, 02/01</span>
-      <h1 data-expired="Seu cliente te acha no Instagram. E depois?">Ano novo, cliente novo: um mini site <span class="serif-it">à altura</span> do seu trabalho por R$ 99,99</h1>
+      <span class="eyebrow" data-expired="Mini site a partir de R$ 297,00">Campanha de Ano Novo · só até amanhã, 02/01</span>
+      <h1 data-expired="Seu cliente te acha no Instagram. E depois?">Ano novo, cliente novo: um mini site <span class="serif-it">à altura</span> do seu trabalho por <span style="white-space:nowrap">R$&nbsp;99,99</span></h1>
       <p class="sub">Seu cliente te acha no Instagram — depois ele quer saber o preço, onde você fica e como agenda. O mini site responde tudo <strong>numa página só, elegante e feita para o celular</strong>, e o botão leva direto para o seu WhatsApp, com a mensagem já pronta.</p>
-      <p class="price-anchor" data-expired-hide><span>De <s>R$ 297,00</s> por</span> <strong>R$ 99,99</strong> <span class="save">você economiza R$ 197,01</span></p>
+      <p class="price-anchor" data-expired-hide><span>De <s>R$ 297,00</s> por</span> <strong>R$ 99,99</strong> <span class="save">você economiza R$ 197,01</span></p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://instagram.com/estudiomauricio" target="_blank" rel="noopener">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>
-          <span data-expired="Chamar no direct">Quero garantir por R$ 99,99</span>
+          <span data-expired="Chamar no direct">Quero garantir por R$ 99,99</span>
         </a>
         <a class="btn btn-ghost" href="#exemplo">Testar a prévia</a>
       </div>
       <div class="hero-notes">
         <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Você vê a prévia antes de pagar</span>
         <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Link pronto para a bio</span>
-        <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span data-expired="Sem site grande e caro">Depois de amanhã volta para R$ 297,00</span></span>
+        <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span data-expired="Sem site grande e caro">Depois de amanhã volta para R$ 297,00</span></span>
       </div>
     </div>
 
@@ -432,12 +432,12 @@
   <!-- POR QUE TÃO BARATO -->
   <section aria-labelledby="barato" style="padding-top:0">
     <div class="why">
-      <h2 id="barato" data-expired="“R$ 297,00? Qual é a pegadinha?”">“Esse acabamento por R$ 99,99? <span class="serif-it">Qual é a pegadinha?</span>”</h2>
+      <h2 id="barato" data-expired="“R$ 297,00? Qual é a pegadinha?”">“Esse acabamento por R$ 99,99? <span class="serif-it">Qual é a pegadinha?</span>”</h2>
       <div class="cols">
         <div>
           <h3>Não tem pegadinha. Tem prazo.</h3>
           <ul>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c9a45c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-expired="O preço normal do mini site é R$ 297,00.">É a <strong>Campanha de Ano Novo</strong>: R$ 99,99 só para quem chamar até amanhã, 02/01, às 23h59. Depois, o preço volta para <strong>R$ 297,00</strong>.</span></li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c9a45c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-expired="O preço normal do mini site é R$ 297,00.">É a <strong>Campanha de Ano Novo</strong>: R$ 99,99 só para quem chamar até amanhã, 02/01, às 23h59. Depois, o preço volta para <strong>R$ 297,00</strong>.</span></li>
             <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c9a45c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>É <strong>uma página só</strong>, direta ao ponto — não um site de agência com dez telas que você não precisa.</span></li>
             <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c9a45c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Você <strong>vê a prévia pronta antes de pagar</strong>, funcionando no seu celular. Não gostou, não paga.</span></li>
             <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c9a45c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Esta página que você está lendo é um mini site — e a prévia acima você acabou de testar.</span></li>
@@ -475,7 +475,7 @@
       <div class="step">
         <div class="num">3</div>
         <h3>Aprovou, é seu</h3>
-        <p data-expired="Gostou da prévia, você paga e recebe o link para colocar na bio. Não gostou, não paga nada.">Gostou da prévia, você paga os R$ 99,99 da campanha e recebe o link para colocar na bio. Não gostou, não paga nada.</p>
+        <p data-expired="Gostou da prévia, você paga e recebe o link para colocar na bio. Não gostou, não paga nada.">Gostou da prévia, você paga os R$ 99,99 da campanha e recebe o link para colocar na bio. Não gostou, não paga nada.</p>
       </div>
     </div>
   </section>
@@ -504,12 +504,12 @@
     <div class="price-card">
       <div>
         <p class="from" data-expired="Mini site completo a partir de">Campanha de Ano Novo — mini site completo</p>
-        <p class="was" data-expired-hide>De <s>R$ 297,00</s> por apenas</p>
+        <p class="was" data-expired-hide>De <s>R$ 297,00</s> por apenas</p>
         <p class="amount" data-expired="R$ 297"><small>R$</small> 99<small>,99</small></p>
         <p class="deadline-note" data-expired-hide>Vale para quem chamar até amanhã, 02/01, às 23h59. Faltam <b data-countdown>…</b>.</p>
         <p class="fine">Domínio não incluso. Agenda com painel e Pix são evolução à parte, só se você quiser depois.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://instagram.com/estudiomauricio" target="_blank" rel="noopener"><span data-expired="Quero o meu — chamar no direct">Garantir por R$ 99,99 — chamar no direct</span></a>
+          <a class="btn btn-primary" href="https://instagram.com/estudiomauricio" target="_blank" rel="noopener"><span data-expired="Quero o meu — chamar no direct">Garantir por R$ 99,99 — chamar no direct</span></a>
         </div>
       </div>
       <ul>
@@ -529,8 +529,8 @@
     </div>
     <div class="faq">
       <details>
-        <summary>Até quando vale o preço de R$ 99,99?<span class="plus" aria-hidden="true">+</span></summary>
-        <p data-expired="A Campanha de Ano Novo já terminou e o mini site voltou para R$ 297,00.">Só até amanhã, 02/01/2027, às 23h59 (horário de Brasília). Quem chamar no direct até esse horário trava o preço da campanha, mesmo que a prévia fique pronta depois. Passou o prazo, o mini site volta para R$ 297,00.</p>
+        <summary>Até quando vale o preço de R$ 99,99?<span class="plus" aria-hidden="true">+</span></summary>
+        <p data-expired="A Campanha de Ano Novo já terminou e o mini site voltou para R$ 297,00.">Só até amanhã, 02/01/2027, às 23h59 (horário de Brasília). Quem chamar no direct até esse horário trava o preço da campanha, mesmo que a prévia fique pronta depois. Passou o prazo, o mini site volta para R$ 297,00.</p>
       </details>
       <details>
         <summary>Eu já tenho Instagram. Para que um mini site?<span class="plus" aria-hidden="true">+</span></summary>
@@ -558,10 +558,10 @@
   <!-- FINAL -->
   <div class="final">
     <h2 data-expired="Seu próximo cliente já está te olhando. Facilita para ele te chamar.">Amanhã o preço sobe. Seu próximo cliente <span class="serif-it">já está te olhando.</span></h2>
-    <p data-expired="Chama no direct, manda sua foto e seus preços, e veja a prévia do seu mini site antes de pagar qualquer coisa.">Chama no direct até amanhã, 02/01, para garantir os R$ 99,99. Manda sua foto e seus preços e veja a prévia antes de pagar qualquer coisa.</p>
+    <p data-expired="Chama no direct, manda sua foto e seus preços, e veja a prévia do seu mini site antes de pagar qualquer coisa.">Chama no direct até amanhã, 02/01, para garantir os R$ 99,99. Manda sua foto e seus preços e veja a prévia antes de pagar qualquer coisa.</p>
     <a class="btn btn-primary" href="https://instagram.com/estudiomauricio" target="_blank" rel="noopener">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>
-      <span data-expired="Chamar @estudiomauricio no direct">Garantir por R$ 99,99 no direct</span>
+      <span data-expired="Chamar @estudiomauricio no direct">Garantir por R$ 99,99 no direct</span>
     </a>
   </div>
 
@@ -572,7 +572,7 @@
 </div>
 
 <div class="sticky-cta">
-  <a href="https://instagram.com/estudiomauricio" target="_blank" rel="noopener"><span data-expired="Quero meu mini site · R$ 297,00">Garantir por R$ 99,99 · só até amanhã</span></a>
+  <a href="https://instagram.com/estudiomauricio" target="_blank" rel="noopener"><span data-expired="Quero meu mini site · R$ 297,00">Garantir por R$ 99,99 · só até amanhã</span></a>
 </div>
 
 <script>
@@ -772,7 +772,7 @@
 
   render();
 
-  /* Campanha de Ano Novo: R$ 99,99 até 02/01/2027 às 23h59 (Brasília); depois R$ 297,00. */
+  /* Campanha de Ano Novo: R$ 99,99 até 02/01/2027 às 23h59 (Brasília); depois R$ 297,00. */
   var DEADLINE = new Date("2027-01-02T23:59:59-03:00").getTime();
   var expired = false;
   function pad(n){ return (n < 10 ? "0" : "") + n; }
@@ -785,7 +785,7 @@
     document.querySelectorAll("[data-expired-hide]").forEach(function(elm){
       elm.style.display = "none";
     });
-    document.title = "Maurício Studio — Mini site a partir de R$ 297,00";
+    document.title = "Maurício Studio — Mini site a partir de R$ 297,00";
   }
   function tick(){
     var diff = DEADLINE - Date.now();
